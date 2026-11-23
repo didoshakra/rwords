@@ -88,6 +88,8 @@ export default function RulesPage() {
       styleCell: { textAlign: "center" },
       onCellClick: togglePriority,
     },
+    { label: "№", accessor: "pn", type: "integer", width: 50, styleCell: { textAlign: "center" } },
+    { label: "Правило", accessor: "title", type: "text", width: 600 },
     {
       label: "📖",
       accessor: "view",
@@ -97,8 +99,6 @@ export default function RulesPage() {
       styleCell: { textAlign: "center" },
       onCellClick: (r) => setViewRule(r),
     },
-    { label: "№", accessor: "pn", type: "integer", width: 50, styleCell: { textAlign: "center" } },
-    { label: "Правило", accessor: "title", type: "text", width: 600 },
   ]
 
   const openAdd = () => {
@@ -249,7 +249,7 @@ export default function RulesPage() {
         onDelete={user ? handleDelete : undefined}
         onSavePn={user ? handleSavePn : undefined}
         onClickCsv={user ? () => document.getElementById("rulesCsvInput").click() : undefined}
-        onThemeDownload={handleExport}
+        onExport={handleExport}
         isPending={isPending}
         message={message}
         setMessage={setMessage}

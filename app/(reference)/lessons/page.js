@@ -17,6 +17,7 @@ import { getTopics } from "@/app/actions/words/topicActions"
 import { getSections } from "@/app/actions/words/sectionActions"
 import { getRules } from "@/app/actions/rule/ruleActions"
 import { normalizeRuleContent } from "@/lib/ruleTable"
+import { parseLessonsCsv, lessonsToCsv } from "@/lib/lessonsCsv"
 import TableView from "@/app/components/tables/TableView"
 import LessonContentModal from "@/app/components/lessons/LessonContentModal"
 import LessonTopicsWindow from "@/app/components/lessons/LessonTopicsWindow"
@@ -270,6 +271,87 @@ export default function LessonsPage() {
     loadLessons()
   }
 
+  // Імпорт CSV: title;description;topic_ids;rule_ids. Дублі за назвою пропускаються.
+  // Відсутні id не є помилкою: урок створюється, а такі id у складі ігноруються.
+  const handleFileUpload = async (event) => {
+    const file = event.target.files[0]
+    event.target.value = null
+    if (!file || !user) return
+    setMessage("Парсинг файлу...")
+    try {
+      const { items, errors } = parseLessonsCsv(await file.text())
+      const existing = new Set(lessons.map((l) => String(l.title).trim().toLowerCase()))
+      const knownT = new Set(topics.map((t) => t.id))
+      const knownR = new Set(rules.map((r) => r.id))
+      let added = 0
+      let skipped = 0
+      let missT = 0
+      let missR = 0
+      const failed = [...errors]
+      for (const it of items) {
+        const key = it.title.toLowerCase()
+        if (existing.has(key)) {
+          skipped++
+          continue
+        }
+        try {
+          const created = await createLesson({ title: it.title, description: it.description })
+          existing.add(key)
+          added++
+          if (it.topicIds.length > 0 || it.ruleIds.length > 0) {
+            await setLessonContent(created.id, it.topicIds, it.ruleIds)
+          }
+          missT += it.topicIds.filter((id) => !knownT.has(id)).length
+          missR += it.ruleIds.filter((id) => !knownR.has(id)).length
+          setMessage(`⏳ Імпортовано ${added} з ${items.length}...`)
+        } catch (err) {
+          failed.push(`Рядок ${it.line} («${it.title}»): ${err.message}`)
+        }
+      }
+      const info =
+        missT + missR > 0 ? `. Не знайдено серед доступних id (пропущено): тем ${missT}, правил ${missR}` : ""
+      let msg = `✅ Готово! Додано: ${added}, пропущено дублікатів: ${skipped}${info}`
+      if (failed.length > 0) {
+        msg = `Помилка імпорту. Додано: ${added}, пропущено дублікатів: ${skipped}${info}, помилки: ${failed.slice(0, 5).join("; ")}${failed.length > 5 ? ` (і ще ${failed.length - 5})` : ""}`
+      }
+      setMessage(msg)
+      loadLessons()
+    } catch (err) {
+      setMessage("Помилка імпорту: " + err.message)
+    }
+  }
+
+  // Експорт виділених уроків у CSV (той самий формат, що й імпорт)
+  const handleExport = async (selected) => {
+    if (!selected || selected.length === 0) return setMessage("Нічого не вибрано")
+    setMessage("Готую файл...")
+    try {
+      const out = []
+      for (const l of selected) {
+        const c = await getLessonContent(l.id)
+        out.push({
+          title: l.title,
+          description: l.description || "",
+          topicIds: c.topics.map((t) => t.id),
+          ruleIds: c.rules.map((r) => r.id),
+        })
+      }
+      const csv = "\uFEFF" + lessonsToCsv(out)
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = `lessons_${new Date().toISOString().slice(0, 10).replace(/-/g, "")}.csv`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+      setMessage(`⬇️ Експортовано ${out.length} уроків`)
+    } catch (err) {
+      setMessage("Помилка експорту: " + err.message)
+    }
+  }
+
   // Назва для таблиці: порожні уроки позначаємо
   const rows = lessons.map((l) => ({
     ...l,
@@ -296,11 +378,21 @@ export default function LessonsPage() {
         onEdit={user ? openEdit : undefined}
         onDelete={user ? handleDelete : undefined}
         onSavePn={user ? handleSavePn : undefined}
+        onClickCsv={user ? () => document.getElementById("lessonsCsvInput").click() : undefined}
+        onExport={handleExport}
         isPending={isPending}
         message={message}
         setMessage={setMessage}
         actionsOk={actionsOk}
         setActionsOk={setActionsOk}
+      />
+
+      <input
+        type="file"
+        id="lessonsCsvInput"
+        accept=".csv,text/csv"
+        style={{ display: "none" }}
+        onChange={handleFileUpload}
       />
 
       {/* Вікно правил уроку */}

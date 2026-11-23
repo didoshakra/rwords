@@ -10,8 +10,8 @@ import { useSearchParams } from "next/navigation"
 export default function AppAuthPage() {
   const { data: session, status } = useSession()
   const searchParams = useSearchParams()
-  // flow = "export" -> потрібна авторизація (додаток -> сайт, треба author_id)
-  // flow = "import" (або відсутній) -> авторизація НЕ потрібна (сайт -> додаток)
+  // flow = "export" -> потрібна авторизація (застосунок -> сайт, треба author_id)
+  // flow = "import" (або відсутній) -> авторизація НЕ потрібна (сайт -> застосунок)
   const flow = searchParams.get("flow") || "import"
 
   const [form, setForm] = useState({ email: "", password: "" })

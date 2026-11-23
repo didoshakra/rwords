@@ -650,7 +650,7 @@ export default function WordsPage() {
 
   //   -------------------------------------------
 
-  // Кнопка завантаження тем в додаток
+  // Кнопка завантаження тем в застосунок
   const handleThemeDownload = async (selectedWords) => {
     // alert("window.ReactNativeWebView = " + (window.ReactNativeWebView ? "YES" : "NO"))//Для перевірки
     //   alert("isFromApp=" + isFromApp + " window.ReactNativeWebView=" + !!window.ReactNativeWebView)
@@ -677,7 +677,7 @@ export default function WordsPage() {
       const selectedWordIds = new Set(selectedWords.map((w) => w.id))
       payload.words = payload.words.filter((w) => selectedWordIds.has(w.id))
 
-      // Відправка у додаток лише якщо ми дійсно в RN WebView
+      // Відправка у застосунок лише якщо ми дійсно в RN WebView
       if (isFromApp && typeof window !== "undefined" && window.ReactNativeWebView) {
         window.ReactNativeWebView.postMessage(JSON.stringify({ type: "rwords-export", payload }))
 
@@ -688,7 +688,7 @@ export default function WordsPage() {
           console.error("Не вдалося оновити статистику:", err)
         }
 
-        setMessage(`Відправлено у додаток: тем ${payload.topics.length}, слів ${payload.words.length}.`)
+        setMessage(`Відправлено у застосунок: тем ${payload.topics.length}, слів ${payload.words.length}.`)
         return
       }
 

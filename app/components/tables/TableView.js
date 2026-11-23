@@ -408,6 +408,7 @@ export default function TableView({
   reversTranslate,
   onReversTranslate,
   onThemeDownload,
+  onExport,
   onPlay,
   onImportText,
   onSavePn,
@@ -974,7 +975,16 @@ export default function TableView({
             }}
             className="bg-btBg hover:opacity-70 text-white px-2 py-0.5 rounded-full font-medium"
           >
-            ⬇️ Завантажити
+            📲 Експорт у застосунок
+          </button>
+        )}
+        {/* ЕКСПОРТ У ФАЙЛ (CSV) */}
+        {onExport && selectedIds.length > 0 && (
+          <button
+            onClick={() => onExport(tData.filter((w) => selectedIds.includes(w.id)))}
+            className="bg-btBg hover:opacity-70 text-white px-2 py-0.5 rounded-full font-medium"
+          >
+            📤 Експорт CSV
           </button>
         )}
         {/* Кнопка Слухати*/}
