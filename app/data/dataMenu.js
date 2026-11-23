@@ -76,6 +76,16 @@ export const headMenu = [
           },
         ],
       },
+      {
+        id: 4,
+        title: "Правила",
+        url: "/rules",
+      },
+      {
+        id: 5,
+        title: "Уроки",
+        url: "/lessons",
+      },
     ],
   },
   {

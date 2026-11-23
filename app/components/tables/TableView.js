@@ -223,6 +223,15 @@ function ItemRow({
           case "boolean":
             content = value ? "✔" : ""
             break
+          case "flag":
+            content = Number(value) > 0 ? "⭐" : "☆"
+            break
+          case "action":
+            content = col.icon || "•"
+            break
+          case "status":
+            content = value === "done" ? "✅" : value === "learning" ? "🔄" : "⏳"
+            break
           case "integer":
             content = value != null ? Math.floor(Number(value)) : "-"
             break
@@ -242,6 +251,7 @@ function ItemRow({
             className="border-l border-b border-tabThBorder dark:border-tabThBorderD p-1 overflow-hidden"
             style={{ minWidth: col.width, ...col.styleCell }}
             onDoubleClick={handleOpen}
+            onClick={() => col.onCellClick?.(item)}
             {...handlers[colIdx]}
           >
             <span
@@ -252,11 +262,11 @@ function ItemRow({
                 overflow: "hidden",
                 whiteSpace: "nowrap",
                 textOverflow: "ellipsis",
-                cursor: isTextCol ? "pointer" : "default",
+                cursor: isTextCol || col.onCellClick ? "pointer" : "default",
                 // maxWidth: col.width ? col.width - 8 : undefined,
                 maxWidth: "100%", // 👈 ключ
               }}
-              title={isTextCol && typeof content === "string" ? content : undefined}
+              title={isTextCol && typeof content === "string" ? content : col.hint}
             >
               {content}
             </span>
@@ -292,7 +302,10 @@ function MenuModal({
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center pointer-events-none">
-      <div className="pointer-events-auto bg-white dark:bg-gray-800 rounded-t-xl shadow-2xl border-t-2 border-amber-400 p-4 w-full max-w-md flex flex-col gap-2">
+      <div
+        data-keep-open="1"
+        className="pointer-events-auto bg-white dark:bg-gray-800 rounded-t-xl shadow-2xl border-t-2 border-amber-400 p-4 w-full max-w-md flex flex-col gap-2"
+      >
         <p className="font-semibold text-sm mb-2 text-center">
           {isSection ? level2Head : level1Head}: {menuModal.item.name}
         </p>
@@ -450,6 +463,17 @@ export default function TableView({
   useEffect(() => {
     if (wordMoveOpen && selectedIds.length !== 1) setWordMoveOpen(false)
   }, [selectedIds, wordMoveOpen])
+  // Клік поза віконцем і поза таблицею закриває віконце переміщення й меню ☰
+  useEffect(() => {
+    if (!wordMoveOpen && !menuModal) return
+    const onDown = (e) => {
+      if (e.target.closest("[data-keep-open]")) return
+      setWordMoveOpen(false)
+      setMenuModal(null)
+    }
+    document.addEventListener("mousedown", onDown)
+    return () => document.removeEventListener("mousedown", onDown)
+  }, [wordMoveOpen, menuModal])
   //
   useEffect(() => {
     setTData(data || [])
@@ -538,7 +562,7 @@ export default function TableView({
   }
 
   const toggleSelectTopic = (id) => {
-     clearHighlights()
+    clearHighlights()
     setSelectedLevel1((prev) => {
       if (prev.includes(id)) {
         const topicWordIds = tData.filter((w) => w[level1Id] === id).map((w) => w.id)
@@ -761,7 +785,7 @@ export default function TableView({
                 style={{ cursor: "pointer", fontSize: 16 }}
                 title="Дії з темами"
               >
-                ☰
+                {onAddTopic || onEditTopic || onDeleteTopics || onMoveTopic ? "☰" : ""}
               </span>
               {/* <span>{topicWords.length > 0 ? (openLevel1.includes(topic.id) ? " 🔽" : " ▶️") : ""}</span> */}
               <span>{topicWords.length > 0 ? (openLevel1.includes(topic.id) ? " ▼" : " ⮞") : ""}</span>
@@ -1039,6 +1063,7 @@ export default function TableView({
       {/* Таблиця */}
       <div
         ref={tableContainerRef}
+        data-keep-open="1"
         className="overflow-x-auto max-h-[500px] overflow-auto border border-tabThBorder dark:border-tabThBorderD rounded shadow-sm"
       >
         <table
@@ -1054,6 +1079,7 @@ export default function TableView({
                 <th
                   key={col.accessor}
                   style={{ width: col.width }}
+                  title={col.hint}
                   className="border border-tabThBorder dark:border-tabThBorderD p-1"
                 >
                   {col.label}
@@ -1095,7 +1121,7 @@ export default function TableView({
                             style={{ cursor: "pointer", fontSize: 16 }}
                             title="Дії з секціями"
                           >
-                            ☰
+                            {onAddSection || onEditSection || onDeleteSections || onMoveSection ? "☰" : ""}
                           </span>
                           <span>
                             {sectionLevel1.length > 0 ? (openLevel2.includes(section.id) ? "🔽" : " ▶️") : ""}
@@ -1247,7 +1273,10 @@ export default function TableView({
           const { groups, idx } = getWordMoveInfo(mw)
           return (
             <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center pointer-events-none">
-              <div className="pointer-events-auto bg-white dark:bg-gray-800 rounded-t-xl shadow-2xl border-t-2 border-amber-400 p-4 w-full max-w-md flex flex-col gap-2">
+              <div
+                data-keep-open="1"
+                className="pointer-events-auto bg-white dark:bg-gray-800 rounded-t-xl shadow-2xl border-t-2 border-amber-400 p-4 w-full max-w-md flex flex-col gap-2"
+              >
                 <p className="font-semibold text-sm text-center truncate">{mw.word || mw.translation}</p>
                 <p className="text-center text-xs opacity-70">
                   Позиція {idx + 1} з {groups.length}

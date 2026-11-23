@@ -1,4 +1,4 @@
-// actions/lessons/ruleActions.js
+// actions/rule/ruleActions.js
 "use server"
 
 import { sql } from "@/lib/dbConfig"
