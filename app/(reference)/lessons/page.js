@@ -152,6 +152,8 @@ export default function LessonsPage() {
       width: 70,
       styleCell: { textAlign: "center" },
       hint: "Клік: змінити статус (планую, вчу, пройшов)",
+      hintCell: (l) =>
+        `Статус: ${l.status === "done" ? "✅ пройшов" : l.status === "learning" ? "🔄 вчу" : "⏳ планую"}. Клік: змінити статус (планую, вчу, пройшов)`,
       onCellClick: cycleStatus,
     },
     { label: "Урок", accessor: "title_view", type: "text", width: 500 },

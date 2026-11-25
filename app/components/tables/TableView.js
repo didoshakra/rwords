@@ -266,7 +266,7 @@ function ItemRow({
                 // maxWidth: col.width ? col.width - 8 : undefined,
                 maxWidth: "100%", // 👈 ключ
               }}
-              title={isTextCol && typeof content === "string" ? content : col.hint}
+              title={isTextCol && typeof content === "string" ? content : col.hintCell ? col.hintCell(item) : col.hint}
             >
               {content}
             </span>
@@ -1083,7 +1083,19 @@ export default function TableView({
         >
           <thead className="bg-tabThBg dark:bg-tabThBgD text-tabThOn dark:text-tabThOnD sticky top-0 z-10">
             <tr>
-              {showOwnerMark && <th className="w-[30px] border border-tabThBorder dark:border-tabThBorderD p-1">☑️</th>}
+              {showOwnerMark && (
+                <th
+                  className="w-[30px] border border-tabThBorder dark:border-tabThBorderD p-1 cursor-pointer select-none"
+                  title="Виділити всі / зняти всі"
+                  onClick={() => (selectedIds.length === tData.length ? clearSelection() : selectAll())}
+                >
+                  {tData.length > 0 && selectedIds.length === tData.length
+                    ? "☑️"
+                    : selectedIds.length > 0
+                      ? "➖"
+                      : "🔲"}
+                </th>
+              )}
               {showOwnerMark && <th className="w-[30px] border border-tabThBorder dark:border-tabThBorderD p-1">👤</th>}
               {columns.map((col) => (
                 <th

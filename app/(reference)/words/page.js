@@ -35,6 +35,7 @@ import { useAuth } from "@/app/context/AuthContext" //Чи вхід з дода�
 import { incrementWordDownloads } from "@/app/actions/statsActions"
 import ImportTextModal from "@/app/components/modals/ImportTextModal"
 import StudyPlayer from "@/app/components/study/StudyPlayer"
+import { buildWordsExportText } from "@/lib/wordsCsv"
 
 // ExpandableField який рендерить textarea + кнопку ⛶ що відкриває ViewModal в режимі редагування.
 function ExpandableField({ id, label, value, onChange, placeholder, required }) {
@@ -699,6 +700,25 @@ export default function WordsPage() {
       setMessage("Помилка експорту: " + (err?.message || "невідома"))
     }
   }
+  // Експорт вибраних слів у файл у форматі імпорту (CSV)
+  const handleExport = (selectedWords) => {
+    if (!selectedWords || selectedWords.length === 0) return setMessage("Нічого не вибрано")
+    try {
+      const { text, counts } = buildWordsExportText({ words: selectedWords, topics, sections })
+      const blob = new Blob(["\uFEFF" + text], { type: "text/csv;charset=utf-8" })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = `words_${new Date().toISOString().slice(0, 10).replace(/-/g, "")}.csv`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+      setMessage(`⬇️ Експортовано ${counts.words} слів (тем: ${counts.topics}, секцій: ${counts.sections})`)
+    } catch (err) {
+      setMessage("Помилка експорту: " + err.message)
+    }
+  }
 
   //функція для видалення вибраних слів
   const deleteSelected = async (selectedWords) => {
@@ -817,6 +837,7 @@ export default function WordsPage() {
         onClickCsv={() => document.getElementById("csvInput").click()}
         onTranslate={translateWords}
         onThemeDownload={isFromApp ? handleThemeDownload : undefined}
+        onExport={handleExport}
         onImportText={() => setImportTextOpen(true)}
         onSavePn={handleSavePn} // Перерахунок pn після переміщення рядків
         onPlay={(ws) => (ws.length ? setPlayList(ws) : setMessage("Нічого не вибрано"))}
