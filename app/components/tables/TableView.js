@@ -119,19 +119,7 @@ function ViewModal({ viewModal, onClose }) {
 }
 
 // ── Рядок таблиці (окремий компонент щоб хуки працювали коректно) ──────────
-function ItemRow({
-  item,
-  columns,
-  isSelected,
-  toggleSelect,
-  showOwnerMark,
-  user,
-  setViewModal,
-  moveMode,
-  moveOffset,
-  moveInfo,
-  isActive,
-}) {
+function ItemRow({ item, columns, isSelected, toggleSelect, showOwnerMark, user, setViewModal, isActive }) {
   // Один масив long-press handlers — по одному на колонку
   // Хуки викликаються на верхньому рівні компонента (не в .map) ✅
   const handlers = columns.map((col) => {
@@ -158,50 +146,12 @@ function ItemRow({
     >
       {/* Чекбокс */}
       <td className="w-[30px] border-b border-tabThBorder dark:border-tabThBorderD p-1 text-center">
-        {moveMode && moveInfo ? (
-          (() => {
-            const { idx, groups, topicWords, word } = moveInfo
-            const targetIdx = idx + moveOffset
-
-            if (item.id === word.id) return <span style={{ color: "orange", fontSize: 16 }}>⮞</span>
-
-            if (item.topic_id !== word.topic_id)
-              return (
-                <input
-                  type="checkbox"
-                  checked={isSelected(item.id)}
-                  onClick={(e) => e.stopPropagation()}
-                  onChange={() => toggleSelect(item.id)}
-                />
-              )
-
-            const itemGroupKey = item.group_key || String(item.id)
-            const itemGroupIdx = groups.indexOf(itemGroupKey)
-            const groupItems = topicWords.filter((w) => (w.group_key || String(w.id)) === itemGroupKey)
-
-            if (moveOffset < 0 && itemGroupIdx === targetIdx && groupItems[0]?.id === item.id)
-              return <span style={{ color: "orange", fontSize: 16 }}>▲</span>
-
-            if (moveOffset > 0 && itemGroupIdx === targetIdx && groupItems[groupItems.length - 1]?.id === item.id)
-              return <span style={{ color: "orange", fontSize: 16 }}>▼</span>
-
-            return (
-              <input
-                type="checkbox"
-                checked={isSelected(item.id)}
-                onClick={(e) => e.stopPropagation()}
-                onChange={() => toggleSelect(item.id)}
-              />
-            )
-          })()
-        ) : (
-          <input
-            type="checkbox"
-            checked={isSelected(item.id)}
-            onClick={(e) => e.stopPropagation()}
-            onChange={() => toggleSelect(item.id)}
-          />
-        )}
+        <input
+          type="checkbox"
+          checked={isSelected(item.id)}
+          onClick={(e) => e.stopPropagation()}
+          onChange={() => toggleSelect(item.id)}
+        />
       </td>
 
       {/* Власник */}
@@ -295,8 +245,6 @@ function MenuModal({
   moveError,
 }) {
   if (!menuModal) return null
-  console.log("MenuModal/user=", user) // в TableView, не в MenuModal
-  console.log("MenuModal/user?.role=", user?.role)
   const isSection = menuModal.type === "section"
   const canEdit = user && (user.role === "admin" || String(user.id) === String(menuModal.item.user_id))
 
@@ -417,13 +365,11 @@ export default function TableView({
   setMessage,
   actionsOk,
   setActionsOk,
+  helpUrl,
 }) {
   const showOwnerMark = true
   const { data: session, status } = useSession()
   const user = session?.user
-  console.log("onMoveTopic:", typeof onMoveTopic, "user:", !!user)
-  console.log("TableView/session=", session, "user=", user, "status=", status)
-  console.log("onMoveTopic:", typeof onMoveTopic)
 
   const [tData, setTData] = useState(data || [])
   const [level1, setLevel1] = useState(dataLevel1 || [])
@@ -434,15 +380,11 @@ export default function TableView({
   const [selectedLevel1, setSelectedLevel1] = useState([])
   const [selectedLevel2, setSelectedLevel2] = useState([]) // додати
 
-  const [moveMode, setMoveMode] = useState(false)
-  const [moveInfo, setMoveInfo] = useState(null)
   const tableContainerRef = useRef(null)
-  const rowRefs = useRef([])
 
   const [openLevel2, setOpenLevel2] = useState([])
   const [openLevel1, setOpenLevel1] = useState([])
   const [viewModal, setViewModal] = useState(null)
-  const [moveOffset, setMoveOffset] = useState(0)
   const [menuModal, setMenuModal] = useState(null) // null | { type: "section"|"topic", item }
   const [activeTopicId, setActiveTopicId] = useState(null) // постійно підсвічена тема
   const [activeSectionId, setActiveSectionId] = useState(null)
@@ -456,10 +398,6 @@ export default function TableView({
 
   const isOwnerOrAdmin = (w) => user && (user.role === "admin" || String(user.id) === String(w.user_id))
 
-  // ── Effects ──────────────────────────────────────────────────────────────
-  useEffect(() => {
-    if (tData.length > 0) console.log(tData[0])
-  }, [tData])
   // Віконце переміщення працює лише коли виділено рівно одне слово
   useEffect(() => {
     if (wordMoveOpen && selectedIds.length !== 1) setWordMoveOpen(false)
@@ -542,15 +480,6 @@ export default function TableView({
   }
   const toggleSelect = (id) => {
     clearHighlights()
-    // Поки відкрите віконце переміщення, виділення перемикається на одне слово
-    if (wordMoveOpen) {
-      const w = tData.find((x) => x.id === id)
-      const wasSelected = selectedIds.includes(id)
-      setSelectedIds(wasSelected ? [] : [id])
-      setActiveGroup(w && !wasSelected ? { topicId: w[level1Id], key: keyOf(w) } : null)
-      setWordMoveError("")
-      return
-    }
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
   }
   const selectAll = () => {
@@ -778,6 +707,7 @@ export default function TableView({
               <span
                 onClick={(e) => {
                   e.stopPropagation()
+                  setWordMoveOpen(false)
                   setActiveTopicId(topic.id)
                   setActiveSectionId(null)
                   setMoveError("")
@@ -825,9 +755,6 @@ export default function TableView({
               showOwnerMark={showOwnerMark}
               user={user}
               setViewModal={setViewModal}
-              moveMode={moveMode}
-              moveOffset={moveOffset}
-              moveInfo={moveInfo}
               isActive={!!activeGroup && activeGroup.topicId === item[level1Id] && activeGroup.key === keyOf(item)}
             />
           ))}
@@ -861,9 +788,20 @@ export default function TableView({
   return (
     // <main className="p-1 max-w-4xl mx-auto">
     <main className="p-1 max-w-7xl mx-auto">
-      <h1 className="text-h1On dark:text-h1OnD font-heading text-lg sm:text-xl lg:text-2xl font-bold mb-4 mx-auto w-fit">
-        {title}
-      </h1>
+      <div className="flex items-center justify-center gap-2 mb-4">
+        <h1 className="text-h1On dark:text-h1OnD font-heading text-lg sm:text-xl lg:text-2xl font-bold">{title}</h1>
+        {helpUrl && (
+          <button
+            type="button"
+            onClick={() => window.open(helpUrl, "_blank", "noopener")}
+            title="Довідка"
+            aria-label="Довідка"
+            className="bg-btBg hover:opacity-70 text-white w-7 h-7 rounded-full text-sm font-medium"
+          >
+            ?
+          </button>
+        )}
+      </div>
 
       {/* Кнопки дій */}
       <div className="flex flex-wrap gap-1 sm:gap-2 items-center text-xs sm:text-sm lg:text-sm mb-3 font-body">
@@ -936,6 +874,7 @@ export default function TableView({
                       if (!w) return
                       setActiveGroup({ topicId: w[level1Id], key: keyOf(w) })
                       setWordMoveError("")
+                      setMenuModal(null)
                       setWordMoveOpen(true)
                     }}
                     className="bg-btBg hover:opacity-70 text-white px-2 py-0.5 rounded-full font-medium"
@@ -1053,12 +992,6 @@ export default function TableView({
       {/* Рядок статистики */}
       <div className="flex gap-1 sm:gap-2 items-center text-xs sm:text-sm lg:text-sm mb-2 font-body">
         <span className="text-pOn dark:text-pOnD">📄Всього зап: {tData.length}</span>
-        <button
-          onClick={() => (selectedIds.length === tData.length ? clearSelection() : selectAll())}
-          className="text-pOn dark:text-pOnD text-sm px-2 py-1 rounded border"
-        >
-          {selectedIds.length === tData.length ? "☑ Зняти всі" : "☐ Виділити всі"}
-        </button>
         {selectedIds.length > 0 && (
           <span className="text-infoMsg dark:text-infoMsgD">Виділено Слів: {selectedIds.length}</span>
         )}
@@ -1073,7 +1006,6 @@ export default function TableView({
       {/* Таблиця */}
       <div
         ref={tableContainerRef}
-        data-keep-open="1"
         className="overflow-x-auto max-h-[500px] overflow-auto border border-tabThBorder dark:border-tabThBorderD rounded shadow-sm"
       >
         <table
@@ -1135,6 +1067,7 @@ export default function TableView({
                           <span
                             onClick={(e) => {
                               e.stopPropagation()
+                              setWordMoveOpen(false)
                               setActiveSectionId(section.id)
                               setActiveTopicId(null)
                               setMoveError("")
@@ -1173,7 +1106,7 @@ export default function TableView({
                             {(() => {
                               const sectionWords = tData.filter((w) => sectionLevel1.some((t) => t.id === w[level1Id]))
                               const notFilled = sectionWords.filter(
-                                (w) => !w.word?.trim() && !w.translate?.trim(),
+                                (w) => !w.word?.trim() || !w.translation?.trim(),
                               ).length
                               const selected = sectionWords.filter((w) => selectedIds.includes(w.id)).length
                               return `(📋${sectionWords.length}${selected > 0 ? ` ✔️${selected}` : ""}${notFilled > 0 ? ` ❗${notFilled}` : ""})`
@@ -1217,9 +1150,6 @@ export default function TableView({
                   showOwnerMark={showOwnerMark}
                   user={user}
                   setViewModal={setViewModal}
-                  moveMode={moveMode}
-                  moveOffset={moveOffset}
-                  moveInfo={moveInfo}
                 />
               ))}
           </tbody>

@@ -18,7 +18,7 @@ import { sql } from "@/lib/dbConfig"
 // }
 
 // // ----------------------------
-// // Завантаження додатку
+// // Завантаження застосунку
 // // ----------------------------
 // export async function incrementAppDownloads(userId) {
 //   await sql`UPDATE site_stats SET app_downloads = app_downloads + 1, updated_at = NOW() WHERE id = 1`
@@ -60,7 +60,7 @@ export async function incrementVisits(userId) {
   }
 }
 
-// Завантаження додатку
+// Завантаження застосунку
 export async function incrementAppDownloads(userId) {
   await sql`UPDATE site_stats SET app_downloads = app_downloads + 1, updated_at = NOW() WHERE id = 1`
   if (userId) {

@@ -7,7 +7,7 @@ import React, { useEffect, useState, useTransition, useRef } from "react"
 import { useSession } from "next-auth/react"
 import TableView from "@/app/components/tables/TableView"
 import CustomDialog from "@/app/components/dialogs/CustomDialog"
-import { useAuth } from "@/app/context/AuthContext" //Чи вхід з додатку
+import { useAuth } from "@/app/context/AuthContext" //Чи вхід з застосунку
 import { getSections } from "@/app/actions/pictures/picturesSectionActions"
 import { getTopics } from "@/app/actions/pictures/picturesTopicActions"
 import { getPictures, createPicture, updatePicture, deletePictures } from "@/app/actions/pictures/picturesActions"
@@ -131,7 +131,7 @@ const normalizeName = (name = "") => name.toLowerCase().replace(/\.[^/.]+$/, "")
 
 export default function PicturesPage() {
   // prors
-  const { isFromApp } = useAuth() //Чи вхід з додатку
+  const { isFromApp } = useAuth() //Чи вхід з застосунку
   const { data: session, status } = useSession()
   const user = session?.user
   const [sections, setSections] = useState([])
@@ -267,54 +267,52 @@ export default function PicturesPage() {
     setSelectedFiles([])
   }
 
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!user) return setMessage("Потрібна авторизація")
+    if (!section_id) return setMessage("Оберіть групу")
+    if (!topic_id) return setMessage("Оберіть тему")
 
-const handleSubmit = async (e) => {
-  e.preventDefault()
-  if (!user) return setMessage("Потрібна авторизація")
-  if (!section_id) return setMessage("Оберіть групу")
-  if (!topic_id) return setMessage("Оберіть тему")
+    setIsUploading(true)
+    setMessage("")
 
-  setIsUploading(true)
-  setMessage("")
-
-  const data = {
-    pictures_name: pictures_name.trim(),
-    title: title.trim(),
-    topic_id: Number(topic_id),
-    pn: pn ? Number(pn) : 0,
-    file: selectedFiles.length === 1 ? selectedFiles[0].file : null, // для додавання файлу
-  }
-
-  startTransition(async () => {
-    try {
-      if (modal?.type === "edit") {
-        await updatePicture(id, data, user?.id, user?.role)
-        setMessage("запис оновлена")
-      } else {
-        // Додавання одного або кількох файлів
-        for (const item of selectedFiles) {
-          await createPictureFromFile({
-            file: item.file,
-            pictures_name: item.pictures_name.trim(),
-            title: item.title?.trim() || item.pictures_name.trim(),
-            topic_id: Number(topic_id),
-            user_id: user.id,
-          })
-        }
-        setMessage(`Завантажено ${selectedFiles.length} файлів`)
-      }
-
-      closeModal()
-      loadPictures()
-    } catch (err) {
-      setMessage("Помилка: " + err.message)
-    } finally {
-      setIsUploading(false)
-      setSelectedFiles([])
+    const data = {
+      pictures_name: pictures_name.trim(),
+      title: title.trim(),
+      topic_id: Number(topic_id),
+      pn: pn ? Number(pn) : 0,
+      file: selectedFiles.length === 1 ? selectedFiles[0].file : null, // для додавання файлу
     }
-  })
-}
 
+    startTransition(async () => {
+      try {
+        if (modal?.type === "edit") {
+          await updatePicture(id, data, user?.id, user?.role)
+          setMessage("запис оновлена")
+        } else {
+          // Додавання одного або кількох файлів
+          for (const item of selectedFiles) {
+            await createPictureFromFile({
+              file: item.file,
+              pictures_name: item.pictures_name.trim(),
+              title: item.title?.trim() || item.pictures_name.trim(),
+              topic_id: Number(topic_id),
+              user_id: user.id,
+            })
+          }
+          setMessage(`Завантажено ${selectedFiles.length} файлів`)
+        }
+
+        closeModal()
+        loadPictures()
+      } catch (err) {
+        setMessage("Помилка: " + err.message)
+      } finally {
+        setIsUploading(false)
+        setSelectedFiles([])
+      }
+    })
+  }
 
   const handleDelete = (pictures) => {
     setDialogConfig({

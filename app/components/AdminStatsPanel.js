@@ -27,7 +27,7 @@ export default function AdminStatsPanel() {
 
   const toggleExpand = (key) => setExpanded((prev) => ({ ...prev, [key]: !prev[key] }))
 
-//   const countAdminAction = (field) => stats.users.filter((u) => u.role === "admin" && u[field] > 0).length
+  //   const countAdminAction = (field) => stats.users.filter((u) => u.role === "admin" && u[field] > 0).length
   const sumAdminAction = (field) =>
     stats.users.filter((u) => u.role === "admin").reduce((acc, u) => acc + (u[field] || 0), 0)
 
@@ -56,7 +56,7 @@ export default function AdminStatsPanel() {
       )}
     </div>
   )
-// рендеримо блоки статистики
+  // рендеримо блоки статистики
   return (
     <div className="p-4 max-w-md border rounded shadow bg-white dark:bg-gray-900">
       <h2 className="text-xl font-bold mb-4">📊 Статистика сайту</h2>
@@ -64,17 +64,17 @@ export default function AdminStatsPanel() {
       {renderStatBlock("visits", "Відвідувань", "visits", "visits", "last_visit_at")}
       {renderStatBlock(
         "app_downloads",
-        "Завантажень додатку",
+        "Завантажень застосунку",
         "app_downloads",
         "app_downloads",
-        "last_app_download_at"
+        "last_app_download_at",
       )}
       {renderStatBlock(
         "word_downloads",
         "Завантажень слів",
         "word_downloads",
         "word_downloads",
-        "last_word_download_at"
+        "last_word_download_at",
       )}
     </div>
   )

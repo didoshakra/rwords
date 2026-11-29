@@ -31,7 +31,7 @@ import {
 import { useSession } from "next-auth/react"
 import TableView from "@/app/components/tables/TableView"
 import CustomDialog from "@/app/components/dialogs/CustomDialog"
-import { useAuth } from "@/app/context/AuthContext" //Чи вхід з додатку
+import { useAuth } from "@/app/context/AuthContext" //Чи вхід з застосунку
 import { incrementWordDownloads } from "@/app/actions/statsActions"
 import ImportTextModal from "@/app/components/modals/ImportTextModal"
 import StudyPlayer from "@/app/components/study/StudyPlayer"
@@ -169,7 +169,7 @@ const columns = [
 
 export default function WordsPage() {
   // prors//Вхідні змінні які мають передаватись в майбутній TableView
-  const { isFromApp } = useAuth() //Чи вхід з додатку
+  const { isFromApp } = useAuth() //Чи вхід з застосунку
   const { data: session, status } = useSession()
   const user = session?.user
   const [words, setWords] = useState([])
@@ -389,7 +389,6 @@ export default function WordsPage() {
   }
 
   const openAddModal = () => {
-    console.log("🟢 openAddModal з WORDS")
     setId(null)
     setSectionId("")
     setWord("")
@@ -693,8 +692,8 @@ export default function WordsPage() {
         return
       }
 
-      // Якщо не у додатку — пропускаємо JSON (не робимо імпорт у браузері)
-      setMessage("Завантаження JSON можливе лише у додатку.")
+      // Якщо не у застосунку — пропускаємо JSON (не робимо імпорт у браузері)
+      setMessage("Завантаження JSON можливе лише у застосунку.")
     } catch (err) {
       console.error(err)
       setMessage("Помилка експорту: " + (err?.message || "невідома"))
@@ -722,25 +721,20 @@ export default function WordsPage() {
 
   //функція для видалення вибраних слів
   const deleteSelected = async (selectedWords) => {
-    // console.log("words/deleteSelected0/selectedWords=", selectedWords)
-    // console.log("words/deleteSelected/selectedWords=", JSON.stringify(selectedWords, null, 2))
     if (!user) {
       alert("Потрібна авторизація, щоб видаляти слова")
       return
     }
-    // console.log("words/deleteSelected1")
 
     // Визначаємо, які слова належать користувачу
     const ownWords = selectedWords.filter((w) => user.role === "admin" || w.user_id === user.id)
     const ownIds = ownWords.map((w) => w.id)
     const othersCount = selectedWords.length - ownWords.length
-    // console.log("words/deleteSelected2")
     if (ownIds.length === 0) {
       // Нема своїх слів для видалення
       alert("Усі вибрані записи належать іншим користувачам. Видаляти нічого.")
       return
     }
-    // console.log("words/deleteSelected2")
 
     if (othersCount > 0) {
       const confirmed = confirm(
@@ -751,7 +745,6 @@ export default function WordsPage() {
 
     // console.log("words/deleteSelected2")
     try {
-      //   console.log("words/deleteSelected3/deleteWords")
       await deleteWords(ownIds, user?.id, user?.role)
       setMessage(`🗑️ Видалено ${ownIds.length} слів`)
       //   clearSelection()
@@ -821,6 +814,7 @@ export default function WordsPage() {
         level2Id="section_id"
         columns={columns}
         title={"Слова"}
+        helpUrl="/help/words"
         onAdd={openAddModal}
         onEdit={openEditModal}
         onDelete={handleDelete} // передаємо лише id

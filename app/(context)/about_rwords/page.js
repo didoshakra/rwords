@@ -49,6 +49,12 @@ export default function HowItWorks() {
         )} */}
       </section>
       {/* Головний заголовок */}
+      <p className="text-center mb-4">
+        <Link href="/help/about" className="text-blue-600 underline">
+          📚 Довідки по сайту
+        </Link>
+      </p>
+      {/* Головний заголовок */}
       <div className="flex justify-center mt-1 mb-2">
         <h1 className="h1On text-h1On inline-flex items-center gap-2 ">
           <Image src="/images/home/RW_know_64.png" alt="RWords" width={24} height={24} priority />
@@ -212,7 +218,7 @@ export default function HowItWorks() {
         <ul className="list-disc pl-4 space-y-2">
           <li>
             <strong>1.🏠 Home</strong> — титульний екран з іконками перемикання тем🌙-темна/🌞-світла і ❓-загальний
-            опис додатку
+            опис застосунку
           </li>
           <li>
             <strong>2.🎧 Слухати</strong> — головний екран який складається з 2-х частин:
@@ -227,7 +233,7 @@ export default function HowItWorks() {
             <strong>3.🌐 wwwRWords</strong> — перехід на сайт для нових списків слів
           </li>
           <li>
-            <strong>4.☰ Меню</strong> — налаштування, колірні теми, оновлення додатку
+            <strong>4.☰ Меню</strong> — налаштування, колірні теми, оновлення застосунку
           </li>
         </ul>
       </ScreenBlock>
@@ -238,7 +244,7 @@ export default function HowItWorks() {
           <h4 className="font-semibold mb-1">🔝 Верхня панель</h4>
           <ul className="list-disc pl-4 mb-4">
             <li>🌙 Перемикач теми</li>
-            <li>❓ Загальний опис додатку</li>
+            <li>❓ Загальний опис застосунку</li>
           </ul>
         </ScreenBlock>
 
@@ -336,10 +342,10 @@ export default function HowItWorks() {
         <ScreenBlock id="choiceMenu" title="☰ Меню" img="/rwords_screens/scr_menuGreen.jpg">
           <h4 className="font-bold mb-1">Тут ви можете</h4>
           <ul className="list-disc pl-4 mb-4">
-            <li>📱 Побачити версію вашого додатку</li>
+            <li>📱 Побачити версію вашого застосунку</li>
             <li>🆕 Побачити доступну нову версію (якщо ваш застосунок старіший)</li>
             <li>🔄 Оновити застосунок до самої нової версії</li>
-            <li>🎨 Вибирайте колірні теми інтерфейсу додатку у відповідності до своїх вподобань</li>
+            <li>🎨 Вибирайте колірні теми інтерфейсу застосунку у відповідності до своїх вподобань</li>
             <li>📂 Зайти у вказані довідники</li>
             <li>ℹ️ Отримати повну інформацію про застосунок</li>
           </ul>
@@ -436,7 +442,7 @@ export default function HowItWorks() {
           {/*  */}
         </ScreenBlock>
         {/*  www*/}
-        <ScreenBlock id="wwwRWords" title="📋 Сайт RWords вид з додатку" img="/rwords_screens/scr_wwwGreen.jpg">
+        <ScreenBlock id="wwwRWords" title="📋 Сайт RWords вид з застосунку" img="/rwords_screens/scr_wwwGreen.jpg">
           <h4 className="font-bold mb-1">Тут ви можете </h4>
           <ul className="list-disc pl-4 mb-4">
             <li>🗂️ Перейти на домашню сторінку сайту RWords</li>

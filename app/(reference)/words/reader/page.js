@@ -514,7 +514,18 @@ export default function ReaderPage() {
     <main className={"max-w-3xl mx-auto p-4 min-h-screen " + (readMode ? "pb-32" : "")}>
       {/* Заголовок */}
       <div className="flex items-center justify-between mb-5">
-        <h1 className="text-xl font-semibold text-gray-800">Читач</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-xl font-semibold text-gray-800">Читач</h1>
+          <button
+            type="button"
+            onClick={() => window.open("/help/reader", "_blank", "noopener")}
+            title="Довідка"
+            aria-label="Довідка"
+            className="w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-medium hover:opacity-70"
+          >
+            ?
+          </button>
+        </div>
         <div className="flex items-center gap-2">
           {readMode && addedCount > 0 && (
             <span className="text-sm text-emerald-600 bg-emerald-50 rounded-lg px-2 py-1">+{addedCount} додано</span>
@@ -588,7 +599,6 @@ export default function ReaderPage() {
               <span className="w-3 h-3 rounded-sm bg-amber-200 inline-block" />
               речення, що звучить
             </span>
-
           </div>
 
           <div
@@ -624,7 +634,7 @@ export default function ReaderPage() {
         </>
       )}
 
-            {/* Плашка озвучки */}
+      {/* Плашка озвучки */}
       {readMode && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 p-2 backdrop-blur">
           {!p.supported && <p className="text-center text-xs text-red-700">Цей браузер не підтримує озвучку.</p>}

@@ -17,16 +17,16 @@ export async function POST(req) {
   }
 
   try {
-    // 1. Знайти або створити приватну секцію "З додатку"
+    // 1. Знайти або створити приватну секцію "З застосунку"
     let [section] = await sql`
       SELECT id FROM sections
-      WHERE user_id = ${userId} AND name = 'З додатку'
+      WHERE user_id = ${userId} AND name = 'З застосунку'
       LIMIT 1
     `
     if (!section) {
       ;[section] = await sql`
         INSERT INTO sections (name, user_id, is_private, img)
-        VALUES ('З додатку', ${userId}, true, 'mobile')
+        VALUES ('З застосунку', ${userId}, true, 'mobile')
         RETURNING id
       `
     }

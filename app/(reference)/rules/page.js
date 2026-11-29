@@ -14,6 +14,7 @@ import {
 import { parseRuleTableText, stringifyRuleTableText, normalizeRuleContent } from "@/lib/ruleTable"
 import { parseRulesCsv, rulesToCsv } from "@/lib/rulesCsv"
 import TableView from "@/app/components/tables/TableView"
+import { useAuth } from "@/app/context/AuthContext"
 
 function Modal({ open, onClose, children, wide }) {
   if (!open) return null
@@ -39,6 +40,7 @@ function Modal({ open, onClose, children, wide }) {
 export default function RulesPage() {
   const { data: session } = useSession()
   const user = session?.user
+  const { isFromApp } = useAuth() // чи вхід із застосунку (WebView)
   const [rules, setRules] = useState([])
   const [message, setMessage] = useState("")
   const [actionsOk, setActionsOk] = useState(false)
@@ -86,7 +88,9 @@ export default function RulesPage() {
       type: "flag",
       width: 50,
       styleCell: { textAlign: "center" },
-      onCellClick: togglePriority,
+      hint: "Клік: позначити важливим або зняти позначку (власник або адмін)",
+      hintCell: (r) => `${Number(r.priority) > 0 ? "⭐ важливе" : "☆ не позначено"}. Клік: змінити (власник або адмін)`,
+      onCellClick: togglePriority,  
     },
     { label: "№", accessor: "pn", type: "integer", width: 50, styleCell: { textAlign: "center" } },
     { label: "Правило", accessor: "title", type: "text", width: 600 },
@@ -236,6 +240,8 @@ export default function RulesPage() {
     setMessage(`⬇️ Експортовано ${selected.length} правил`)
   }
 
+
+
   const viewContent = viewRule ? normalizeRuleContent(viewRule.content_json) : null
 
   return (
@@ -244,12 +250,14 @@ export default function RulesPage() {
         data={rules}
         columns={columns}
         title="Правила"
+        helpUrl="/help/rules"
         onAdd={user ? openAdd : undefined}
         onEdit={user ? openEdit : undefined}
         onDelete={user ? handleDelete : undefined}
         onSavePn={user ? handleSavePn : undefined}
         onClickCsv={user ? () => document.getElementById("rulesCsvInput").click() : undefined}
         onExport={handleExport}
+        onThemeDownload={isFromApp ? handleThemeDownload : undefined}
         isPending={isPending}
         message={message}
         setMessage={setMessage}

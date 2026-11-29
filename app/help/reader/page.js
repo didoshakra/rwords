@@ -1,0 +1,131 @@
+// app/help/reader/page.js
+// Довідка по читачу текстів (маршрут /help/reader). Статична серверна сторінка.
+import Link from "next/link"
+
+export const metadata = {
+  title: "Довідка: читач текстів",
+  description: "Читання тексту, переклад слів, додавання в словник, озвучка.",
+}
+
+const buttons = [
+  ["◀ / ▶", "Попереднє / наступне речення"],
+  ["▶ / ⏸", "Грати / пауза"],
+  ["🌐", "Озвучка перекладу після кожного речення (увімкнено, коли кнопка підсвічена)"],
+  ["⇄", "Спочатку текст чи спочатку переклад, лише на поточний сеанс (активна, коли ввімкнено 🌐)"],
+  ["➕", "Додати поточне речення в словник як тип «речення» (потрібен вхід і запущена озвучка)"],
+  ["🔁", "Циклічний повтор тексту"],
+  ["⚙", "Налаштування (спільні з плеєром слів)"],
+]
+
+function Section({ title, children }) {
+  return (
+    <section className="mb-8">
+      <h2 className="mb-3 text-xl font-semibold text-h1On">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+function Table({ rows, head }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-left text-pOn dark:text-pOnD">
+        <thead>
+          <tr className="border-b border-gray-400">
+            <th className="w-32 py-2 pr-4">{head[0]}</th>
+            <th className="py-2">{head[1]}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([a, b]) => (
+            <tr key={a + b} className="border-b border-gray-200 dark:border-gray-700">
+              <td className="whitespace-nowrap py-2 pr-4 font-mono">{a}</td>
+              <td className="py-2">{b}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export default function ReaderHelpPage() {
+  return (
+    <main className="mx-auto max-w-3xl p-6 text-pOn dark:text-pOnD">
+      <h1 className="mb-6 text-center text-2xl font-bold text-h1On">Читач текстів: довідка</h1>
+
+      <Section title="Що це">
+        <p>
+          Вставте англійський текст і читайте його. Виділіть слово чи фразу, і програма покаже переклад, який можна
+          виправити та додати в словник.
+        </p>
+      </Section>
+
+      <Section title="Початок">
+        <ul className="list-disc space-y-2 pl-6">
+          <li>
+            Назва тексту необов'язкова. Вона стане назвою теми у вашій особистій секції. Якщо назви немає, її запитають
+            при першому додаванні слова.
+          </li>
+          <li>Вставте текст і натисніть «Читати →». «← Змінити текст» повертає до вводу.</li>
+          <li>Додавати слова можна лише після входу.</li>
+        </ul>
+      </Section>
+
+      <Section title="Додавання слів">
+        <ul className="list-disc space-y-2 pl-6">
+          <li>Виділіть слово чи фразу: з'явиться вікно з автоматичним перекладом. Переклад можна виправити.</li>
+          <li>«Додати в словник» зберігає слово в тему з назвою тексту.</li>
+          <li>Якщо слово вже є, програма покаже, де саме, а кнопка «Все одно додати» додасть його ще раз.</li>
+          <li>Угорі видно лічильник «+N додано».</li>
+        </ul>
+      </Section>
+
+      <Section title="Підсвітка">
+        <ul className="list-disc space-y-2 pl-6">
+          <li>
+            <span className="font-medium text-emerald-700">Зелений</span>: слово вже є у вашому словнику.
+          </li>
+          <li>
+            <span className="text-blue-600 underline decoration-dotted underline-offset-4">Синій пунктир</span>: слово
+            додано щойно.
+          </li>
+          <li>
+            <span className="rounded bg-amber-200 px-1 text-gray-900">Жовтий</span>: речення, що зараз звучить.
+          </li>
+          <li>Фрази й речення в тексті не підсвічуються.</li>
+        </ul>
+      </Section>
+
+      <Section title="Озвучка">
+        <ul className="list-disc space-y-2 pl-6">
+          <li>Текст ділиться на речення. Клік по реченню запускає озвучку з нього (якщо нічого не виділено).</li>
+          <li>Клавіші: пробіл (пауза/продовження), ← → (попереднє/наступне речення).</li>
+        </ul>
+        <div className="mt-3">
+          <Table rows={buttons} head={["Кнопка", "Дія"]} />
+        </div>
+        <p className="mt-3 text-sm opacity-80">
+          Голоси та їхні налаштування описані в{" "}
+          <Link href="/help/player" className="text-blue-600 underline">
+            довідці по плеєру
+          </Link>
+          . Для української найкраще Edge.
+        </p>
+      </Section>
+
+      <Section title="Див. також">
+        <p>
+          <Link href="/help/words" className="text-blue-600 underline">
+            Довідка по словах
+          </Link>
+          ,{" "}
+          <Link href="/help/about" className="text-blue-600 underline">
+            «Довідки по сайту»
+          </Link>
+          .
+        </p>
+      </Section>
+    </main>
+  )
+}

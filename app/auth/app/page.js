@@ -20,7 +20,7 @@ export default function AppAuthPage() {
   const [message, setMessage] = useState("")
   const [appState, setAppState] = useState("idle") // idle | importing | done | error
 
-  // Сигналізуємо додатку, коли можна надсилати/приймати дані
+  // Сигналізуємо застосунку, коли можна надсилати/приймати дані
   useEffect(() => {
     if (status === "loading") return
 
@@ -35,7 +35,7 @@ export default function AppAuthPage() {
     }
   }, [status, session, flow])
 
-  // Слухаємо postMessage від додатку з даними для імпорту
+  // Слухаємо postMessage від застосунку з даними для імпорту
   useEffect(() => {
     const handler = async (event) => {
       try {
@@ -118,7 +118,7 @@ export default function AppAuthPage() {
       <Screen>
         <div className="text-5xl mb-4">✅</div>
         <h2 className="text-xl font-semibold text-white">Готово!</h2>
-        <p className="text-gray-400 mt-2 text-center">Слова додано у розділ «З додатку»</p>
+        <p className="text-gray-400 mt-2 text-center">Слова додано у розділ «З застосунку»</p>
       </Screen>
     )
   }
@@ -141,7 +141,7 @@ export default function AppAuthPage() {
         <p className="text-gray-400 mt-1">{session.user.email}</p>
         <div className="mt-6 flex items-center gap-2 text-green-400 text-sm">
           <Spinner small />
-          <span>Очікуємо дані з додатку...</span>
+          <span>Очікуємо дані з застосунку...</span>
         </div>
       </Screen>
     )

@@ -19,6 +19,7 @@ import { getRules } from "@/app/actions/rule/ruleActions"
 import { normalizeRuleContent } from "@/lib/ruleTable"
 import { parseLessonsCsv, lessonsToCsv } from "@/lib/lessonsCsv"
 import TableView from "@/app/components/tables/TableView"
+import { useAuth } from "@/app/context/AuthContext"
 import LessonContentModal from "@/app/components/lessons/LessonContentModal"
 import LessonTopicsWindow from "@/app/components/lessons/LessonTopicsWindow"
 
@@ -48,6 +49,7 @@ function Modal({ open, onClose, children, wide }) {
 export default function LessonsPage() {
   const { data: session } = useSession()
   const user = session?.user
+  const { isFromApp } = useAuth() // чи вхід із застосунку (WebView)
   const [lessons, setLessons] = useState([])
   const [topics, setTopics] = useState([])
   const [sections, setSections] = useState([])
@@ -354,6 +356,31 @@ export default function LessonsPage() {
     }
   }
 
+  // Експорт вибраних уроків у застосунок (лише в WebView застосунку).
+  // Маршрут сам додає теми, слова й правила уроків та статус користувача.
+  const handleThemeDownload = async (selected) => {
+    if (!selected || selected.length === 0) return setMessage("Нічого не вибрано (потрібно відмітити уроки).")
+    setMessage("Завантаження...")
+    try {
+      const ids = selected.map((l) => l.id)
+      const res = await fetch(`/api/export?lessons=${ids.join(",")}`, { cache: "no-store" })
+      if (!res.ok) throw new Error(await res.text())
+      const payload = await res.json()
+
+      if (isFromApp && typeof window !== "undefined" && window.ReactNativeWebView) {
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type: "rwords-export", payload }))
+        setMessage(
+          `Відправлено в застосунок: уроків ${payload.lessons.length}, тем ${payload.topics.length}, слів ${payload.words.length}, правил ${payload.rules.length}.`,
+        )
+        return
+      }
+      setMessage("Експорт у застосунок можливий лише в застосунку.")
+    } catch (err) {
+      console.error(err)
+      setMessage("Помилка експорту: " + (err?.message || "невідома"))
+    }
+  }
+
   // Назва для таблиці: порожні уроки позначаємо
   const rows = lessons.map((l) => ({
     ...l,
@@ -376,12 +403,14 @@ export default function LessonsPage() {
         data={rows}
         columns={columns}
         title="Уроки"
+        helpUrl="/help/lessons"
         onAdd={user ? openAdd : undefined}
         onEdit={user ? openEdit : undefined}
         onDelete={user ? handleDelete : undefined}
         onSavePn={user ? handleSavePn : undefined}
         onClickCsv={user ? () => document.getElementById("lessonsCsvInput").click() : undefined}
         onExport={handleExport}
+        onThemeDownload={isFromApp ? handleThemeDownload : undefined}
         isPending={isPending}
         message={message}
         setMessage={setMessage}
