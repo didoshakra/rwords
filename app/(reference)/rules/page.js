@@ -90,7 +90,7 @@ export default function RulesPage() {
       styleCell: { textAlign: "center" },
       hint: "Клік: позначити важливим або зняти позначку (власник або адмін)",
       hintCell: (r) => `${Number(r.priority) > 0 ? "⭐ важливе" : "☆ не позначено"}. Клік: змінити (власник або адмін)`,
-      onCellClick: togglePriority,  
+      onCellClick: togglePriority,
     },
     { label: "№", accessor: "pn", type: "integer", width: 50, styleCell: { textAlign: "center" } },
     { label: "Правило", accessor: "title", type: "text", width: 600 },
@@ -240,7 +240,27 @@ export default function RulesPage() {
     setMessage(`⬇️ Експортовано ${selected.length} правил`)
   }
 
+  // Експорт вибраних правил у застосунок (лише в WebView застосунку)
+  const handleThemeDownload = async (selected) => {
+    if (!selected || selected.length === 0) return setMessage("Нічого не вибрано (потрібно відмітити правила).")
+    setMessage("Завантаження...")
+    try {
+      const ids = selected.map((r) => r.id)
+      const res = await fetch(`/api/export?rules=${ids.join(",")}`, { cache: "no-store" })
+      if (!res.ok) throw new Error(await res.text())
+      const payload = await res.json()
 
+      if (isFromApp && typeof window !== "undefined" && window.ReactNativeWebView) {
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type: "rwords-export", payload }))
+        setMessage(`Відправлено в застосунок: правил ${payload.rules.length}.`)
+        return
+      }
+      setMessage("Експорт у застосунок можливий лише в застосунку.")
+    } catch (err) {
+      console.error(err)
+      setMessage("Помилка експорту: " + (err?.message || "невідома"))
+    }
+  }
 
   const viewContent = viewRule ? normalizeRuleContent(viewRule.content_json) : null
 
