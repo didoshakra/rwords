@@ -1,11 +1,53 @@
 // components/tables/TableView.js
-// Оптимізовано// Працює для всіх рівнів
+// Оптимізовано // Працює для всіх рівнів
 // Недоробл селект секш
 
 import React, { useEffect, useState, useRef } from "react"
 import { useSession } from "next-auth/react"
+import {
+  ChevronRight,
+  ChevronDown,
+  Plus,
+  MoreHorizontal,
+  Pencil,
+  Trash2,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
+  Upload,
+  Download,
+  Languages,
+  Play,
+  CircleHelp,
+  UserRound,
+  Check,
+  X,
+  Lock,
+  FileText,
+  CheckSquare,
+  Square,
+  Minus,
+  Star,
+  RefreshCw,
+  Eye,
+} from "lucide-react"
 
-// ── Хук для long press (поза компонентом) ──────────────────────────────────
+// Стилі оформлення — тільки візуальні класи
+const primaryButton =
+  "inline-flex items-center gap-1.5 bg-bt1Bg dark:bg-bt1BgD hover:bg-bt1BgHov text-bt1On dark:text-bt1OnD px-3 py-2 rounded-lg font-medium shadow-sm transition-colors"
+
+const secondaryButton =
+  "inline-flex items-center gap-1.5 bg-btBg dark:bg-btBgD hover:bg-btBgHov text-btOn dark:text-btOnD px-3 py-2 rounded-lg font-medium transition-colors"
+
+const modalAction =
+  "flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-medium text-pOn dark:text-pOnD hover:bg-hBgHov dark:hover:bg-hBgHovD transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+
+const modalSurface = "bg-pBg dark:bg-pBgD text-pOn dark:text-pOnD border border-kBor dark:border-hBorderD"
+
+const inputSurface =
+  "bg-fBg dark:bg-fBgD text-fOn dark:text-fOnD border border-fBor dark:border-fBorD focus:border-fBorFocus dark:focus:border-fBorFocusD"
+
+// ── Хук для long press ────────────────────────────────────────────────────
 function useLongPress(callback, ms = 600) {
   const timerRef = useRef(null)
 
@@ -30,7 +72,7 @@ function useLongPress(callback, ms = 600) {
   }
 }
 
-// ── Модалка перегляду тексту (поза TableView, окремий компонент) ───────────
+// ── Модалка перегляду тексту ──────────────────────────────────────────────
 function ViewModal({ viewModal, onClose }) {
   if (!viewModal) return null
   const { item, col } = viewModal
@@ -43,179 +85,139 @@ function ViewModal({ viewModal, onClose }) {
       onClick={onClose}
     >
       <div
+        className={`${modalSurface} rounded-t-2xl shadow-2xl`}
         style={{
           width: "100%",
           maxWidth: "860px",
           height: "85vh",
-          background: "var(--modal-bg, white)",
-          borderRadius: "16px 16px 0 0",
-          boxShadow: "0 -4px 32px rgba(0,0,0,0.18)",
           display: "flex",
           flexDirection: "column",
           padding: "16px",
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Заголовок */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: 12,
-            flexShrink: 0,
-          }}
-        >
-          <span
-            style={{
-              fontWeight: 600,
-              fontSize: 16,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-              paddingRight: 8,
-            }}
-          >
-            {col.label}
-          </span>
+        <div className="flex justify-between items-center mb-3 shrink-0">
+          <span className="font-semibold text-base truncate pr-2">{col.label}</span>
           <button
             onClick={onClose}
-            style={{
-              fontSize: 22,
-              lineHeight: 1,
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              color: "#888",
-              flexShrink: 0,
-            }}
+            className="text-hOn dark:text-hOnD hover:text-errorMsg dark:hover:text-errorMsgD text-xl shrink-0"
           >
-            ✕
+            <X size={20} />
           </button>
         </div>
-        {/* Текст */}
+
         <textarea
           readOnly
           autoFocus
           onFocus={(e) => e.target.select()}
           value={value}
-          style={{
-            flex: 1,
-            width: "100%",
-            resize: "none",
-            border: "1px solid #ccc",
-            borderRadius: 8,
-            padding: 12,
-            fontSize: 15,
-            lineHeight: 1.6,
-            outline: "none",
-            background: "#f9f9f9",
-            color: "#222",
-          }}
+          className={`flex-1 w-full resize-none rounded-lg p-3 text-[15px] leading-relaxed outline-none ${inputSurface}`}
         />
       </div>
     </div>
   )
 }
 
-// ── Рядок таблиці (окремий компонент щоб хуки працювали коректно) ──────────
+// ── Рядок таблиці ─────────────────────────────────────────────────────────
 function ItemRow({ item, columns, isSelected, toggleSelect, showOwnerMark, user, setViewModal, isActive }) {
-  // Один масив long-press handlers — по одному на колонку
-  // Хуки викликаються на верхньому рівні компонента (не в .map) ✅
-  const handlers = columns.map((col) => {
-    const isTextCol = !col.type || col.type === "text"
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    return useLongPress(() => {
-      if (isTextCol) setViewModal({ item, col })
-    }, 600)
-  })
+  const timerRef = useRef(null)
+
+  const startLongPress = (item, col) => {
+    if (col.type && col.type !== "text") return
+    timerRef.current = setTimeout(() => setViewModal({ item, col }), 600)
+  }
+
+  const clearLongPress = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+  }
 
   return (
     <tr
       data-id={item.id}
-      style={
-        isActive
-          ? { background: "rgba(245,158,11,0.55)", outline: "3px solid #f59e0b", outlineOffset: "-3px" }
-          : undefined
-      }
-      className={
+      className={[
+        "transition-colors duration-150",
         isSelected(item.id)
-          ? "bg-tabTrBgSel hover:bg-tabTrBgSelHov hover:bg:opacity-70 dark:bg-tabTrBgSelD dark:hover:bg-tabTrBgSelHovD border-b-2 border-amber-400 text-tabTrOn dark:text-tabTrOnD hover:text-tabTrOnHov "
-          : "bg-tabTrBg dark:bg-tabTrBgD dark:hover:bg-tabTrBgHovD hover:bg-tabTrBgHov text-tabTrOn dark:text-tabTrOnD hover:text-tabTrOnHov"
-      }
+          ? "bg-tabTrBgSel dark:bg-tabTrBgSelD hover:bg-tabTrBgSelHov dark:hover:bg-tabTrBgSelHovD"
+          : "bg-tabTrBg dark:bg-tabTrBgD hover:bg-tabTrBgHov dark:hover:bg-tabTrBgHovD",
+        "border-b border-tabThBorder dark:border-tabThBorderD",
+        isActive ? "outline outline-2 outline-levelHover outline-offset-[-2px]" : "",
+      ].join(" ")}
     >
-      {/* Чекбокс */}
-      <td className="w-[30px] border-b border-tabThBorder dark:border-tabThBorderD p-1 text-center">
+      <td className="w-10 border-r border-tabThBorder dark:border-tabThBorderD p-2 text-center">
         <input
           type="checkbox"
           checked={isSelected(item.id)}
           onClick={(e) => e.stopPropagation()}
           onChange={() => toggleSelect(item.id)}
+          className="h-4 w-4 accent-levelHover cursor-pointer"
         />
       </td>
 
-      {/* Власник */}
       {showOwnerMark && (
-        <td className="w-[30px] border-l border-b border-tabThBorder dark:border-tabThBorderD p-1 text-left">
-          {item.user_id === user?.id && "🧑‍💻"}
+        <td className="w-10 border-r border-tabThBorder dark:border-tabThBorderD p-2 text-center">
+          {item.user_id === user?.id && <UserRound size={16} className="mx-auto text-levelHover" />}
         </td>
       )}
 
-      {/* Колонки */}
-      {columns.map((col, colIdx) => {
+      {columns.map((col) => {
         const value = item[col.accessor]
         let content
 
         switch (col.type) {
           case "know":
-            content = value ? "👍" : ""
-            break
           case "boolean":
-            content = value ? "✔" : ""
+            content = value ? <Check size={17} className="text-levelHover" /> : null
             break
           case "flag":
-            content = Number(value) > 0 ? "⭐" : "☆"
+            content = value ? (
+              <Star size={16} className="text-h2On dark:text-h2OnD fill-current" />
+            ) : (
+              <Star size={16} className="text-pOn/30 dark:text-pOnD/30" />
+            )
             break
           case "action":
             content = col.icon || "•"
             break
           case "status":
-            content = value === "done" ? "✅" : value === "learning" ? "🔄" : "⏳"
+            content =
+              value === "done" ? (
+                <Check size={17} className="text-levelHover" />
+              ) : value === "learning" ? (
+                <RefreshCw size={16} className="text-infoMsg dark:text-infoMsgD" />
+              ) : (
+                <Eye size={16} className="text-pOn/50 dark:text-pOnD/50" />
+              )
             break
           case "integer":
-            content = value != null ? Math.floor(Number(value)) : "-"
+            content = value != null ? Math.floor(Number(value)) : "—"
             break
           default:
             content = value ?? ""
-          // content = value ?? "\u00A0"
         }
 
         const isTextCol = !col.type || col.type === "text"
-        const handleOpen = () => {
-          if (isTextCol) setViewModal({ item, col })
-        }
 
         return (
           <td
             key={col.accessor}
-            className="border-l border-b border-tabThBorder dark:border-tabThBorderD p-1 overflow-hidden"
+            // className="border-l border-tabThBorder dark:border-tabThBorderD px-3 py-2.5 overflow-hidden text-tabTrOn dark:text-tabTrOnD"
+            className="border-l border-tabThBorder dark:border-tabThBorderD px-3 py-2.5 text-sm font-normal text-tabTrOn dark:text-tabTrOnD"
             style={{ minWidth: col.width, ...col.styleCell }}
-            onDoubleClick={handleOpen}
+            onDoubleClick={() => {
+              if (isTextCol) setViewModal({ item, col })
+            }}
             onClick={() => col.onCellClick?.(item)}
-            {...handlers[colIdx]}
+            onTouchStart={() => startLongPress(item, col)}
+            onTouchEnd={clearLongPress}
+            onTouchMove={clearLongPress}
+            onTouchCancel={clearLongPress}
           >
             <span
-              style={{
-                // ...col.styleCellText,
-                display: "block",
-                // width: "100%",
-                overflow: "hidden",
-                whiteSpace: "nowrap",
-                textOverflow: "ellipsis",
-                cursor: isTextCol || col.onCellClick ? "pointer" : "default",
-                // maxWidth: col.width ? col.width - 8 : undefined,
-                maxWidth: "100%", // 👈 ключ
-              }}
+              className="block overflow-hidden text-ellipsis whitespace-nowrap"
+              style={{ cursor: isTextCol || col.onCellClick ? "pointer" : "default" }}
               title={isTextCol && typeof content === "string" ? content : col.hintCell ? col.hintCell(item) : col.hint}
             >
               {content}
@@ -227,7 +229,7 @@ function ItemRow({ item, columns, isSelected, toggleSelect, showOwnerMark, user,
   )
 }
 
-// компонент модалки меню CRUD для секцій і тем
+// ── Модалка меню CRUD для секцій і тем ────────────────────────────────────
 function MenuModal({
   menuModal,
   onClose,
@@ -245,82 +247,91 @@ function MenuModal({
   moveError,
 }) {
   if (!menuModal) return null
+
   const isSection = menuModal.type === "section"
   const canEdit = user && (user.role === "admin" || String(user.id) === String(menuModal.item.user_id))
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center pointer-events-none">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
       <div
         data-keep-open="1"
-        className="pointer-events-auto bg-white dark:bg-gray-800 rounded-t-xl shadow-2xl border-t-2 border-amber-400 p-4 w-full max-w-md flex flex-col gap-2"
+        className={`${modalSurface} rounded-t-2xl sm:rounded-2xl shadow-2xl p-4 w-full max-w-md flex flex-col gap-1`}
       >
-        <p className="font-semibold text-sm mb-2 text-center">
-          {isSection ? level2Head : level1Head}: {menuModal.item.name}
-        </p>
-        {positionText && <p className="text-center text-xs opacity-70">{positionText}</p>}
-        {moveError && <p className="text-center text-xs text-red-600">{moveError}</p>}
-        {onMoveUp && onMoveDown && (
-          <div className="flex gap-2">
-            <button
-              onClick={onMoveUp}
-              disabled={!canMoveUp}
-              className="flex-1 px-4 py-2 rounded-lg bg-btBg text-white text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-70"
-            >
-              ⬆️ Вище
+        <div className="flex items-center justify-between pb-3 mb-2 border-b border-kBor dark:border-hBorderD">
+          <div className="min-w-0">
+            <div className="text-xs font-semibold uppercase tracking-wide text-h1On dark:text-h1OnD">
+              {isSection ? level2Head : level1Head}
+            </div>
+            <div className="font-semibold text-hOn dark:text-hOnD truncate">{menuModal.item.name}</div>
+          </div>
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-hBgHov dark:hover:bg-hBgHovD">
+            <X size={19} />
+          </button>
+        </div>
+
+        {positionText && <p className="text-xs opacity-70 text-center py-1">{positionText}</p>}
+        {moveError && <p className="text-sm text-errorMsg dark:text-errorMsgD text-center">{moveError}</p>}
+
+        {(onMoveUp || onMoveDown) && (
+          <div className="grid grid-cols-2 gap-2 py-2">
+            <button onClick={onMoveUp} disabled={!canMoveUp} className={`${secondaryButton} justify-center`}>
+              <ArrowUp size={17} /> Вище
             </button>
-            <button
-              onClick={onMoveDown}
-              disabled={!canMoveDown}
-              className="flex-1 px-4 py-2 rounded-lg bg-btBg text-white text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-70"
-            >
-              ⬇️ Нижче
+            <button onClick={onMoveDown} disabled={!canMoveDown} className={`${secondaryButton} justify-center`}>
+              <ArrowDown size={17} /> Нижче
             </button>
           </div>
         )}
+
         {onAdd && (
           <button
+            className={modalAction}
             onClick={() => {
               onAdd()
               onClose()
             }}
-            className="px-4 py-2 rounded-lg bg-btBg text-white hover:opacity-70 text-sm"
           >
-            ➕ {isSection ? `Додати секцію` : "Додати тему"}
+            <Plus size={18} className="text-levelHover" /> Додати {isSection ? "секцію" : "тему"}
           </button>
         )}
+
         {onEdit && (
           <button
+            className={modalAction}
+            disabled={!canEdit}
+            title={!canEdit ? "Тільки власник може редагувати" : ""}
             onClick={() => {
               if (canEdit) {
                 onEdit()
                 onClose()
               }
             }}
-            disabled={!canEdit}
-            title={!canEdit ? "Тільки власник може редагувати" : ""}
-            className="px-4 py-2 rounded-lg bg-btBg text-white text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-70"
           >
-            ✏️ Редагувати
+            <Pencil size={17} /> Редагувати
+            {!canEdit && <Lock size={14} className="ml-auto opacity-50" />}
           </button>
         )}
+
         {onDelete && (
           <button
+            className={`${modalAction} text-errorMsg dark:text-errorMsgD hover:bg-errorMsg/10`}
+            disabled={!canEdit}
+            title={!canEdit ? "Тільки власник може видалити" : ""}
             onClick={() => {
               if (canEdit) {
                 onDelete()
                 onClose()
               }
             }}
-            disabled={!canEdit}
-            title={!canEdit ? "Тільки власник може видалити" : ""}
-            className="px-4 py-2 rounded-lg bg-red-500 text-white text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-70"
           >
-            🗑️ Видалити
+            <Trash2 size={17} /> Видалити
+            {!canEdit && <Lock size={14} className="ml-auto opacity-50" />}
           </button>
         )}
+
         <button
           onClick={onClose}
-          className="px-4 py-2 rounded-lg border text-sm hover:bg-gray-100 dark:hover:bg-gray-700"
+          className="mt-2 py-2.5 rounded-lg border border-kBor dark:border-hBorderD text-pOn dark:text-pOnD text-sm hover:bg-hBgHov dark:hover:bg-hBgHovD"
         >
           Закрити
         </button>
@@ -328,6 +339,7 @@ function MenuModal({
     </div>
   )
 }
+
 // ── Основний компонент ─────────────────────────────────────────────────────
 export default function TableView({
   data,
@@ -378,17 +390,17 @@ export default function TableView({
   const [isOrderChanged, setIsOrderChanged] = useState(false)
   const [selectedIds, setSelectedIds] = useState([])
   const [selectedLevel1, setSelectedLevel1] = useState([])
-  const [selectedLevel2, setSelectedLevel2] = useState([]) // додати
+  const [selectedLevel2, setSelectedLevel2] = useState([])
 
   const tableContainerRef = useRef(null)
 
   const [openLevel2, setOpenLevel2] = useState([])
   const [openLevel1, setOpenLevel1] = useState([])
   const [viewModal, setViewModal] = useState(null)
-  const [menuModal, setMenuModal] = useState(null) // null | { type: "section"|"topic", item }
-  const [activeTopicId, setActiveTopicId] = useState(null) // постійно підсвічена тема
+  const [menuModal, setMenuModal] = useState(null)
+  const [activeTopicId, setActiveTopicId] = useState(null)
   const [activeSectionId, setActiveSectionId] = useState(null)
-  const [activeGroup, setActiveGroup] = useState(null) // { topicId, key } група слів, яку рухали
+  const [activeGroup, setActiveGroup] = useState(null)
   const scrollToWordRef = useRef(null)
   const [wordMoveOpen, setWordMoveOpen] = useState(false)
   const [wordMoveError, setWordMoveError] = useState("")
@@ -398,11 +410,10 @@ export default function TableView({
 
   const isOwnerOrAdmin = (w) => user && (user.role === "admin" || String(user.id) === String(w.user_id))
 
-  // Віконце переміщення працює лише коли виділено рівно одне слово
   useEffect(() => {
     if (wordMoveOpen && selectedIds.length !== 1) setWordMoveOpen(false)
   }, [selectedIds, wordMoveOpen])
-  // Клік поза віконцем і поза таблицею закриває віконце переміщення й меню ☰
+
   useEffect(() => {
     if (!wordMoveOpen && !menuModal) return
     const onDown = (e) => {
@@ -413,16 +424,13 @@ export default function TableView({
     document.addEventListener("mousedown", onDown)
     return () => document.removeEventListener("mousedown", onDown)
   }, [wordMoveOpen, menuModal])
-  //
+
   useEffect(() => {
     setTData(data || [])
     setLevel1(dataLevel1 || [])
     setLevel2(dataLevel2 || [])
-    // setOpenLevel1([]) // ← закриті за замовчуванням
-    // setOpenLevel2([]) // ← закриті за замовчуванням
   }, [data, dataLevel2, dataLevel1])
 
-  // Після переміщення і оновлення даних прокручуємо до активної теми
   useEffect(() => {
     if (!scrollToActiveRef.current || activeTopicId == null) return
     scrollToActiveRef.current = false
@@ -437,7 +445,6 @@ export default function TableView({
     if (row) row.scrollIntoView({ behavior: "smooth", block: "center" })
   }, [level2])
 
-  // Прокрутка до слова, яке щойно перемістили
   useEffect(() => {
     if (scrollToWordRef.current == null) return
     const id = scrollToWordRef.current
@@ -567,7 +574,7 @@ export default function TableView({
     else if (rowBottom > containerBottom) container.scrollTop = rowBottom - container.clientHeight
   }
 
-  // ── Переміщення слова (групи group_key) вгору/вниз у межах теми ──
+  // ── Переміщення слова ─────────────────────────────────────────────────────
   const keyOf = (w) => w.group_key || String(w.id)
 
   const getWordMoveInfo = (word) => {
@@ -626,7 +633,7 @@ export default function TableView({
     }
   }
 
-  // ── Переміщення теми вгору/вниз у межах свого розділу ──
+  // ── Переміщення теми ──────────────────────────────────────────────────────
   const menuSiblings =
     menuModal?.type === "topic"
       ? level1.filter((t) => t[level2Id] === menuModal.item[level2Id])
@@ -677,34 +684,25 @@ export default function TableView({
     const topicWordIds = topicWords.map((w) => w.id)
     const selectedCount = topicWordIds.filter((id) => selectedIds.includes(id)).length
     const notTranslatedCount = topicWords.filter((w) => !w.word?.trim() || !w.translation?.trim()).length
-    let checkbox =
-      topicWords.length < 1
-        ? "  "
-        : selectedCount === topicWords.length && selectedCount > 0
-          ? "☑️"
-          : selectedCount > 0
-            ? "➖"
-            : "🔲"
+    const topicSelected = selectedCount === topicWords.length && topicWords.length > 0
 
     return (
       <React.Fragment key={topic.id}>
         <tr
           data-topic-id={topic.id}
           onClick={() => toggleLevel1(topic.id)}
-          className="bg-tabTr1Bg dark:bg-tabTr1BgD cursor-pointer hover:bg-tabTr1BgHov"
-          style={
-            activeTopicId === topic.id
-              ? { background: "rgba(245,158,11,0.55)", outline: "3px solid #f59e0b", outlineOffset: "-3px" }
-              : undefined
-          }
+          className={[
+            "cursor-pointer border-b border-tabThBorder dark:border-tabThBorderD transition-colors",
+            topicSelected
+              ? "bg-tabTr1BgSel dark:bg-tabTr1BgSelD hover:bg-tabTr1BgSelHov dark:hover:bg-tabTr1BgSelHovD"
+              : "bg-tabTr1Bg dark:bg-tabTr1BgD hover:bg-tabTr1BgHov dark:hover:bg-tabTr1BgHovD",
+            "text-tabTr1On dark:text-tabTr1OnD",
+            activeTopicId === topic.id ? "outline outline-2 outline-levelHover outline-offset-[-2px]" : "",
+          ].join(" ")}
         >
-          <td colSpan={showOwnerMark ? columns.length + 2 : columns.length} className="p-2 font-semibold">
-            <div
-              className="flex text-tabTr1On dark:text-tabTr1OnD hover:text-tabTr1OnHov items-center gap-2"
-              style={{ userSelect: "none", cursor: "pointer" }}
-            >
-              {/* ☰ меню теми */}
-              <span
+          <td colSpan={columns.length + 2} className="py-2.5 px-3">
+            <div className="flex items-center gap-2">
+              <button
                 onClick={(e) => {
                   e.stopPropagation()
                   setWordMoveOpen(false)
@@ -713,36 +711,51 @@ export default function TableView({
                   setMoveError("")
                   setMenuModal({ type: "topic", item: topic })
                 }}
-                style={{ cursor: "pointer", fontSize: 16 }}
-                title="Дії з темами"
+                className="p-1 rounded hover:bg-tabTr1BgHov dark:hover:bg-tabTr1BgHovD text-tabTr1On dark:text-tabTr1OnD"
+                title="Дії з темою"
               >
-                {onAddTopic || onEditTopic || onDeleteTopics || onMoveTopic ? "☰" : ""}
-              </span>
-              {/* <span>{topicWords.length > 0 ? (openLevel1.includes(topic.id) ? " 🔽" : " ▶️") : ""}</span> */}
-              <span>{topicWords.length > 0 ? (openLevel1.includes(topic.id) ? " ▼" : " ▶") : ""}</span>
-              <span
-                onClick={(e) => {
-                  e.stopPropagation()
-                  toggleSelectTopic(topic.id)
-                }}
-              >
-                {topicWords.length > 1 ? (
-                  <>
-                    {checkbox} (📋{topicWords.length}
-                    {selectedCount > 0 ? ` ✔️${selectedCount}` : ""}
-                    {notTranslatedCount > 0 ? ` ❗${notTranslatedCount}` : ""})
-                  </>
+                <MoreHorizontal size={19} />
+              </button>
+
+              {topicWords.length > 0 ? (
+                openLevel1.includes(topic.id) ? (
+                  <ChevronDown size={17} className="text-levelHover" />
                 ) : (
-                  "  "
-                )}
-              </span>
-              <span>
+                  <ChevronRight size={17} className="text-levelHover" />
+                )
+              ) : (
+                <span className="w-[17px]" />
+              )}
+
+              <input
+                type="checkbox"
+                checked={topicSelected}
+                ref={(el) => {
+                  if (el) el.indeterminate = selectedCount > 0 && selectedCount < topicWords.length
+                }}
+                onClick={(e) => e.stopPropagation()}
+                onChange={() => toggleSelectTopic(topic.id)}
+                className="h-4 w-4 accent-levelHover cursor-pointer"
+                title="Виділити всі записи теми"
+              />
+
+              <span className="font-semibold text-sm">
                 {level1Head}: {topic.name}
               </span>
-              {/* <span>{topicWords.length > 0 ? (openLevel1.includes(topic.id) ? " 🔽" : " ▶️") : ""}</span> */}
+
+              <span className="ml-auto flex items-center gap-2 text-xs font-medium">
+                <span className="bg-kBg dark:bg-k1Bg border border-kBor dark:border-k1Bor rounded-md px-2 py-1">
+                  {topicWords.length} записів
+                </span>
+                {selectedCount > 0 && <span className="text-levelHover">{selectedCount} вибрано</span>}
+                {notTranslatedCount > 0 && (
+                  <span className="text-h2On dark:text-h2OnD">{notTranslatedCount} незаповн.</span>
+                )}
+              </span>
             </div>
           </td>
         </tr>
+
         {openLevel1.includes(topic.id) &&
           topicWords.length > 0 &&
           topicWords.map((item) => (
@@ -764,7 +777,6 @@ export default function TableView({
 
   const totalWidth = columns.reduce((sum, col) => sum + col.width, 0)
 
-  // функція, що збирає відмічені слова в порядку, як вони показані на екрані (секція → тема → pn)
   const getSelectedOrdered = () => {
     const sel = new Set(selectedIds)
     const result = []
@@ -786,62 +798,52 @@ export default function TableView({
 
   // ── JSX ───────────────────────────────────────────────────────────────────
   return (
-    // <main className="p-1 max-w-4xl mx-auto">
-    <main className="p-1 max-w-7xl mx-auto">
-      <div className="flex items-center justify-center gap-2 mb-4">
-        <h1 className="text-h1On dark:text-h1OnD font-heading text-lg sm:text-xl lg:text-2xl font-bold">{title}</h1>
+    <main className="p-1 max-w-7xl mx-auto text-pOn dark:text-pOnD">
+      <div className="flex items-center justify-center gap-3 mb-5">
+        <h1 className="text-hOn dark:text-hOnD font-heading text-xl sm:text-2xl font-bold">{title}</h1>
         {helpUrl && (
           <button
             type="button"
             onClick={() => window.open(helpUrl, "_blank", "noopener")}
             title="Довідка"
-            aria-label="Довідка"
-            className="bg-btBg hover:opacity-70 text-white w-7 h-7 rounded-full text-sm font-medium"
+            className="w-8 h-8 rounded-full bg-kBg dark:bg-k1Bg text-kOn dark:text-k1On hover:bg-hBgHov dark:hover:bg-hBgHovD flex items-center justify-center"
           >
-            ?
+            <CircleHelp size={19} />
           </button>
         )}
       </div>
 
       {/* Кнопки дій */}
       <div className="flex flex-wrap gap-1 sm:gap-2 items-center text-xs sm:text-sm lg:text-sm mb-3 font-body">
-        {/* ДОДАТИ, ІМПОРТУВАТИ – коли нічого не виділено */}
         {user && selectedIds.length === 0 && (
           <>
             {onAdd && (
-              <button
-                onClick={onAdd}
-                className="bg-btBg hover:opacity-70 text-white px-2 py-0.5 rounded-full font-medium"
-              >
-                ➕Додати
+              <button onClick={onAdd} className={primaryButton}>
+                <>
+                  <Plus size={16} /> Додати
+                </>
               </button>
             )}
             {onClickCsv && (
-              <button
-                onClick={onClickCsv}
-                className="bg-btBg hover:opacity-70 text-white px-2 py-0.5 rounded-full font-medium"
-                disabled={isPending}
-              >
-                📂 Імпорт CSV
+              <button onClick={onClickCsv} className={primaryButton} disabled={isPending}>
+                <>
+                  <Upload size={16} /> Імпорт CSV
+                </>
               </button>
             )}
             {onImportText && (
-              <button
-                onClick={onImportText}
-                className="bg-btBg hover:opacity-70 text-white px-2 py-0.5 rounded-full font-medium"
-              >
-                📋 Імпорт тексту
+              <button onClick={onImportText} className={primaryButton}>
+                <>
+                  <FileText size={16} /> Імпорт тексту
+                </>
               </button>
             )}
           </>
         )}
 
-        {/* 1 ВИДІЛЕНИЙ РЯДОК */}
         {selectedIds.length === 1 &&
           (() => {
             const selectedWord = tData.find((w) => w.id === selectedIds[0])
-            // const isOwner =
-            //   user && selectedWord && (String(selectedWord.user_id) === String(user.id) || user.role === "admin")
             const isOwner = isOwnerOrAdmin(selectedWord)
             return (
               <>
@@ -851,9 +853,11 @@ export default function TableView({
                       const word = tData.find((w) => w.id === selectedIds[0])
                       if (word) onEdit(word)
                     }}
-                    className="bg-btBg hover:opacity-70 text-white px-2 py-0.5 rounded-full font-medium"
+                    className={primaryButton}
                   >
-                    ✏️ Редагувати
+                    <>
+                      <Pencil size={16} /> Редагувати
+                    </>
                   </button>
                 )}
                 {isOwner && onDelete && (
@@ -862,9 +866,14 @@ export default function TableView({
                       const words = tData.filter((w) => selectedIds.includes(w.id))
                       if (words.length > 0) onDelete(words)
                     }}
-                    className="bg-btBg hover:opacity-70 text-white px-2 py-0.5 rounded-full font-medium"
+                    className={primaryButton}
                   >
-                    🗑️ Видалити
+                    <>
+                      <Trash2 size={16} /> Видалити
+                    </>
+                    <>
+                      <ArrowUpDown size={16} /> Перемістити
+                    </>
                   </button>
                 )}
                 {onSavePn && (
@@ -877,7 +886,7 @@ export default function TableView({
                       setMenuModal(null)
                       setWordMoveOpen(true)
                     }}
-                    className="bg-btBg hover:opacity-70 text-white px-2 py-0.5 rounded-full font-medium"
+                    className={primaryButton}
                   >
                     🔀 Перемістити
                   </button>
@@ -886,57 +895,48 @@ export default function TableView({
             )
           })()}
 
-        {/* БАГАТО ВИДІЛЕНИХ — видалити тільки свої (або всі якщо адмін) */}
         {onDelete &&
           selectedIds.length > 1 &&
           (() => {
-            // const deletable = tData.filter(
-            //   (w) => selectedIds.includes(w.id) && (String(w.user_id) === String(user?.id) || user?.role === "admin"),
-            // )
             const deletable = tData.filter((w) => selectedIds.includes(w.id) && isOwnerOrAdmin(w))
             if (deletable.length === 0) return null
             return (
-              <button
-                onClick={() => onDelete(deletable)}
-                className="bg-btBg hover:opacity-70 text-white px-2 py-0.5 rounded-full font-medium"
-              >
+              <button onClick={() => onDelete(deletable)} className={primaryButton}>
                 🗑️ Видалити ({deletable.length})
               </button>
             )
           })()}
 
-        {/* ЗАВАНТАЖИТИ */}
         {onThemeDownload && selectedIds.length > 0 && (
           <button
             onClick={() => {
               const words = tData.filter((w) => selectedIds.includes(w.id))
               onThemeDownload(words)
             }}
-            className="bg-btBg hover:opacity-70 text-white px-2 py-0.5 rounded-full font-medium"
+            className={primaryButton}
           >
-            📲 Експорт у застосунок
-          </button>
-        )}
-        {/* ЕКСПОРТ У ФАЙЛ (CSV) */}
-        {onExport && selectedIds.length > 0 && (
-          <button
-            onClick={() => onExport(tData.filter((w) => selectedIds.includes(w.id)))}
-            className="bg-btBg hover:opacity-70 text-white px-2 py-0.5 rounded-full font-medium"
-          >
-            📤 Експорт CSV
-          </button>
-        )}
-        {/* Кнопка Слухати*/}
-        {onPlay && selectedIds.length > 0 && (
-          <button
-            onClick={() => onPlay(getSelectedOrdered())}
-            className="bg-btBg hover:opacity-70 text-white px-2 py-0.5 rounded-full font-medium"
-          >
-            ▶️ Слухати
+            <>
+              <Download size={16} /> Експорт у застосунок
+            </>
           </button>
         )}
 
-        {/* ПЕРЕКЛАСТИ – завжди видима */}
+        {onExport && selectedIds.length > 0 && (
+          <button onClick={() => onExport(tData.filter((w) => selectedIds.includes(w.id)))} className={primaryButton}>
+            <>
+              <Download size={16} /> Експорт CSV
+            </>
+          </button>
+        )}
+
+        {onPlay && selectedIds.length > 0 && (
+          <button onClick={() => onPlay(getSelectedOrdered())} className={primaryButton}>
+            <>
+              <Play size={16} /> Слухати
+            </>
+          </button>
+        )}
+
         {onTranslate && (
           <button
             onClick={() => {
@@ -948,21 +948,29 @@ export default function TableView({
                 onTranslate(tData)
               }
             }}
-            className="px-2 py-0.5 rounded-full text-white font-medium bg-btBg hover:opacity-70"
+            className={primaryButton}
           >
-            {translate
-              ? "⛔Зупинити переклад"
-              : selectedIds.length > 0
-                ? "🌐Перекласти виділені✔️"
-                : "🌐Перекласти всі"}
+            {translate ? (
+              <>
+                <X size={16} /> Зупинити переклад
+              </>
+            ) : selectedIds.length > 0 ? (
+              <>
+                <Languages size={16} /> Перекласти виділені
+              </>
+            ) : (
+              <>
+                <Languages size={16} /> Перекласти всі
+              </>
+            )}
           </button>
         )}
+
         {onReversTranslate && (
-          <button
-            onClick={onReversTranslate}
-            className="px-2 py-0.5 rounded-full text-white font-medium bg-btBg hover:opacity-70"
-          >
-            {reversTranslate ? "🔄 translate→word" : "🔄 word→translate"}
+          <button onClick={onReversTranslate} className={primaryButton}>
+            <>
+              <RefreshCw size={16} /> {reversTranslate ? "translate → word" : "word → translate"}
+            </>
           </button>
         )}
       </div>
@@ -970,19 +978,18 @@ export default function TableView({
       {/* Повідомлення */}
       {isPending && (
         <div className="flex items-center justify-center gap-2 mb-3">
-          <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-          <span className="text-sm text-blue-600">Імпортую...</span>
+          <div className="w-5 h-5 border-2 border-infoMsg dark:border-infoMsgD border-t-transparent rounded-full animate-spin" />
+          <span className="text-sm text-infoMsg dark:text-infoMsgD">Імпортую...</span>
         </div>
       )}
+
       {message && (
         <div
-          className="mb-3 px-4 py-2 rounded-lg text-sm font-medium text-center shadow"
-          style={{
-            // background: message.includes("Помилка") ? "#fee2e2" : "#dcfce7",
-            background: message.includes("Помилка") ? "#fee2e2" : "#f59e0b",
-            color: message.includes("Помилка") ? "#b91c1c" : "#15803d",
-            border: message.includes("Помилка") ? "1px solid #fca5a5" : "1px solid #86efac",
-          }}
+          className={`mb-3 px-4 py-2 rounded-lg text-sm font-medium text-center shadow border ${
+            message.includes("Помилка")
+              ? "bg-errorMsg/10 text-errorMsg dark:text-errorMsgD border-errorMsg"
+              : "bg-kBg dark:bg-k1Bg text-kOn dark:text-k1On border-kBor dark:border-k1Bor"
+          }`}
           role="alert"
         >
           {message}
@@ -1006,41 +1013,48 @@ export default function TableView({
       {/* Таблиця */}
       <div
         ref={tableContainerRef}
-        className="overflow-x-auto max-h-[500px] overflow-auto border border-tabThBorder dark:border-tabThBorderD rounded shadow-sm"
+        className="overflow-x-auto max-h-[500px] overflow-auto border border-tabThBorder dark:border-tabThBorderD rounded-lg shadow-sm"
       >
         <table
           style={{ minWidth: totalWidth, width: "100%", tableLayout: "fixed" }}
-          className="border-collapse text-xs sm:text-sm lg:text-sm font-body"
-          //   className=" text-xs sm:text-sm lg:text-sm font-body"
+          className="border-collapse text-sm font-sans"
         >
-          <thead className="bg-tabThBg dark:bg-tabThBgD text-tabThOn dark:text-tabThOnD sticky top-0 z-10">
-            <tr>
+          <thead className="bg-tabThBg dark:bg-tabThBgD text-tabThOn dark:text-tabThOnD sticky top-0 z-10 shadow-sm">
+            <tr className="bg-tabThBg dark:bg-tabThBgD hover:brightness-95 dark:hover:brightness-110 cursor-pointer transition-colors">
               {showOwnerMark && (
                 <th
-                  className="w-[30px] border border-tabThBorder dark:border-tabThBorderD p-1 cursor-pointer select-none"
+                  className="w-10 border border-tabThBorder dark:border-tabThBorderD p-2 text-center"
                   title="Виділити всі / зняти всі"
-                  onClick={() => (selectedIds.length === tData.length ? clearSelection() : selectAll())}
                 >
-                  {tData.length > 0 && selectedIds.length === tData.length
-                    ? "☑️"
-                    : selectedIds.length > 0
-                      ? "➖"
-                      : "🔲"}
+                  <input
+                    type="checkbox"
+                    checked={tData.length > 0 && selectedIds.length === tData.length}
+                    ref={(el) => {
+                      if (el) el.indeterminate = selectedIds.length > 0 && selectedIds.length < tData.length
+                    }}
+                    onChange={() => (selectedIds.length === tData.length ? clearSelection() : selectAll())}
+                    className="h-4 w-4 accent-levelHover cursor-pointer"
+                  />
                 </th>
               )}
-              {showOwnerMark && <th className="w-[30px] border border-tabThBorder dark:border-tabThBorderD p-1">👤</th>}
+              {showOwnerMark && (
+                <th className="w-[30px] border border-tabThBorder dark:border-tabThBorderD p-1 ">
+                  <UserRound size={16} />
+                </th>
+              )}
               {columns.map((col) => (
                 <th
                   key={col.accessor}
                   style={{ width: col.width }}
                   title={col.hint}
-                  className="border border-tabThBorder dark:border-tabThBorderD p-1"
+                  className="border border-tabThBorder dark:border-tabThBorderD p-2.5 font-bold text-center"
                 >
                   {col.label}
                 </th>
               ))}
             </tr>
           </thead>
+
           <tbody>
             {/* level2 + level1 */}
             {level2?.length > 0 &&
@@ -1051,19 +1065,18 @@ export default function TableView({
                     <tr
                       data-section-id={section.id}
                       onClick={() => toggleLevel2(section.id)}
-                      className="bg-tabTr2Bg dark:bg-tabTr2BgD cursor-pointer hover:bg-tabTr2BgHov "
-                      style={
+                      className={[
+                        "bg-tabTr2Bg dark:bg-tabTr2BgD cursor-pointer hover:bg-tabTr2BgHov dark:hover:bg-tabTr2BgHovD transition-colors",
                         activeSectionId === section.id
-                          ? { background: "rgba(245,158,11,0.55)", outline: "3px solid #f59e0b", outlineOffset: "-3px" }
-                          : undefined
-                      }
+                          ? "outline outline-2 outline-levelHover outline-offset-[-2px]"
+                          : "",
+                      ].join(" ")}
                     >
                       <td
                         colSpan={showOwnerMark ? columns.length + 2 : columns.length}
-                        className="text-tabTr2On dark:text-tabTr2OnD hover:text-tabTr2OnHov p-2 font-bold"
+                        className="text-tabTr2On dark:text-tabTr2OnD hover:text-tabTr2OnHov dark:hover:text-tabTr2OnHovD p-2 font-bold"
                       >
                         <div className="flex items-center gap-2" style={{ userSelect: "none" }}>
-                          {/* ☰ меню секції */}
                           <span
                             onClick={(e) => {
                               e.stopPropagation()
@@ -1073,14 +1086,28 @@ export default function TableView({
                               setMoveError("")
                               setMenuModal({ type: "section", item: section })
                             }}
-                            style={{ cursor: "pointer", fontSize: 16 }}
+                            className="cursor-pointer text-lg"
                             title="Дії з секціями"
                           >
-                            {onAddSection || onEditSection || onDeleteSections || onMoveSection ? "☰" : ""}
+                            {onAddSection || onEditSection || onDeleteSections || onMoveSection ? (
+                              <MoreHorizontal size={19} />
+                            ) : (
+                              ""
+                            )}
                           </span>
+
                           <span>
-                            {sectionLevel1.length > 0 ? (openLevel2.includes(section.id) ? "🔽" : " ▶️") : ""}
+                            {sectionLevel1.length > 0 ? (
+                              openLevel2.includes(section.id) ? (
+                                <ChevronDown size={18} />
+                              ) : (
+                                <ChevronRight size={18} />
+                              )
+                            ) : (
+                              <span className="w-[18px]" />
+                            )}
                           </span>
+
                           <span
                             onClick={(e) => {
                               e.stopPropagation()
@@ -1088,41 +1115,43 @@ export default function TableView({
                             }}
                             title="Виділити всі теми секції"
                           >
-                            {sectionLevel1.length > 0
-                              ? selectedLevel2.includes(section.id)
-                                ? "☑️"
-                                : countSelectedTopicsInSection(section.id) > 0
-                                  ? "➖"
-                                  : "🔲"
-                              : "  "}
+                            {sectionLevel1.length > 0 ? (
+                              selectedLevel2.includes(section.id) ? (
+                                <CheckSquare size={17} />
+                              ) : countSelectedTopicsInSection(section.id) > 0 ? (
+                                <Minus size={17} />
+                              ) : (
+                                <Square size={17} />
+                              )
+                            ) : null}
                           </span>
-                          <span style={{ fontSize: "0.75rem", fontWeight: 700 }}>
+
+                          <span className="text-xs font-bold">
                             {(() => {
                               const sel = countSelectedTopicsInSection(section.id)
-                              return `(${sectionLevel1.length}${sel > 0 ? ` ✔️${sel}` : ""})`
+                              return `(${sectionLevel1.length}${sel > 0 ? ` ${sel}` : ""})`
                             })()}
                           </span>
-                          <span style={{ fontSize: "0.75rem", fontWeight: 700 }}>
+
+                          <span className="text-xs font-bold">
                             {(() => {
                               const sectionWords = tData.filter((w) => sectionLevel1.some((t) => t.id === w[level1Id]))
                               const notFilled = sectionWords.filter(
                                 (w) => !w.word?.trim() || !w.translation?.trim(),
                               ).length
                               const selected = sectionWords.filter((w) => selectedIds.includes(w.id)).length
-                              return `(📋${sectionWords.length}${selected > 0 ? ` ✔️${selected}` : ""}${notFilled > 0 ? ` ❗${notFilled}` : ""})`
+                              return `(${sectionWords.length}${selected > 0 ? ` ${selected}` : ""}${notFilled > 0 ? ` ${notFilled}` : ""})`
                             })()}
                           </span>
+
                           {section.is_private && <span title="Приватна">🔒</span>}
                           <span>
                             {level2Head}: {section.name}
                           </span>
-
-                          {/* <span>
-                            {sectionLevel1.length > 0 ? (openLevel2.includes(section.id) ? "🔽" : " ▶️") : ""}
-                          </span> */}
                         </div>
                       </td>
                     </tr>
+
                     {openLevel2.includes(section.id) &&
                       sectionLevel1.map((topic) => {
                         const topicWords = tData.filter((w) => w[level1Id] === topic.id)
@@ -1190,7 +1219,7 @@ export default function TableView({
               ? onAddSection
                 ? () => onAddSection()
                 : null
-              : onAddTopic // 👈 для теми — додати тему в секцію
+              : onAddTopic
                 ? () => onAddTopic({ section_id: menuModal.item.id })
                 : null
             : null
@@ -1218,6 +1247,7 @@ export default function TableView({
             : null
         }
       />
+
       {wordMoveOpen &&
         (() => {
           const mw = selectedIds.length === 1 ? tData.find((w) => w.id === selectedIds[0]) : null
@@ -1227,32 +1257,38 @@ export default function TableView({
             <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center pointer-events-none">
               <div
                 data-keep-open="1"
-                className="pointer-events-auto bg-white dark:bg-gray-800 rounded-t-xl shadow-2xl border-t-2 border-amber-400 p-4 w-full max-w-md flex flex-col gap-2"
+                className={`${modalSurface} pointer-events-auto rounded-t-xl shadow-2xl border-t-2 border-levelHover p-4 w-full max-w-md flex flex-col gap-2`}
               >
                 <p className="font-semibold text-sm text-center truncate">{mw.word || mw.translation}</p>
                 <p className="text-center text-xs opacity-70">
                   Позиція {idx + 1} з {groups.length}
                 </p>
-                {wordMoveError && <p className="text-center text-xs text-red-600">{wordMoveError}</p>}
+                {wordMoveError && (
+                  <p className="text-center text-xs text-errorMsg dark:text-errorMsgD">{wordMoveError}</p>
+                )}
                 <div className="flex gap-2">
                   <button
                     onClick={() => moveWord(-1)}
                     disabled={idx <= 0}
-                    className="flex-1 px-4 py-2 rounded-lg bg-btBg text-white text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-70"
+                    className={`${secondaryButton} flex-1 justify-center disabled:opacity-40 disabled:cursor-not-allowed`}
                   >
-                    ⬆️ Вище
+                    <>
+                      <ArrowUp size={16} /> Вище
+                    </>
                   </button>
                   <button
                     onClick={() => moveWord(1)}
                     disabled={idx < 0 || idx >= groups.length - 1}
-                    className="flex-1 px-4 py-2 rounded-lg bg-btBg text-white text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-70"
+                    className={`${secondaryButton} flex-1 justify-center disabled:opacity-40 disabled:cursor-not-allowed`}
                   >
-                    ⬇️ Нижче
+                    <>
+                      <ArrowDown size={16} /> Нижче
+                    </>
                   </button>
                 </div>
                 <button
                   onClick={() => setWordMoveOpen(false)}
-                  className="px-4 py-2 rounded-lg border text-sm hover:bg-gray-100 dark:hover:bg-gray-700"
+                  className="px-4 py-2 rounded-lg border border-kBor dark:border-hBorderD text-sm hover:bg-hBgHov dark:hover:bg-hBgHovD"
                 >
                   Закрити
                 </button>
@@ -1260,6 +1296,7 @@ export default function TableView({
             </div>
           )
         })()}
+
       <ViewModal viewModal={viewModal} onClose={() => setViewModal(null)} />
     </main>
   )

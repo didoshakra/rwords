@@ -1,7 +1,7 @@
 /* =================== */
 /* 1️⃣ Підключення Tailwind */
 /* =================== */
-@tailwind base; 
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -10,42 +10,44 @@
 /* =================== */
 @layer base {
   /* html {  */
-  :root {
-    --color-pCol0: #ecfdf5;
-    /* --color-pCol1: #d1fae5;
-    --color-pCol2: #a7f3d0;
-    --color-pCol3: #6ee7b7;
-    --color-pCol4: #34d399;
-    --color-pCol5: #10b981;
-    --color-pCol6: #059669;
-    --color-pCol7: #047857;
-    --color-pCol8: #065f46;
-    --color-pCol9: #064e3b;
-    --color-pCol10: #e11d48;
-    --color-pCol11: #c026d3;
-    --color-pCol12: #ccfbf1;
-     --color-pCol0: #ecfeff; */
-    --color-pCol0: #f0fdfa;
-    --color-pCol1: #ccfbf1;
-    --color-pCol2: #99f6e4;
-    --color-pCol3: #5eead4;
-    --color-pCol4: #2dd4bf;
-    --color-pCol5: #0d9488;
-    --color-pCol6: #0f766e;
-    --color-pCol7: #0f766e;
-    --color-pCol8: #115e59;
-    --color-pCol9: #134e4a;
-    --color-pCol10: #dc2626; /* red-600 */
-    --color-pCol11: #d97706; /* amber-600 */
-    --color-pCol12: #a5f3fc; /* cyan-200 — легкий споріднений фон */
-  }
 
-  /* Можна додати глобальні базові стилі тут */
-  body {
-    margin: 0;
-    font-family: system-ui, sans-serif;
-    background-color: var(--color-pCol0);
-  }
+:root {
+  /* Основна палітра Slate & Teal */
+  --color-pCol0: #F8FAFC; /* Фон сторінки */
+  --color-pCol1: #FFFFFF; /* Основна поверхня */
+  --color-pCol2: #F1F5F9; /* Фон секції */
+  --color-pCol3: #E2E8F0; /* Межі */
+  --color-pCol4: #CBD5E1; /* Виразні межі */
+  --color-pCol5: #94A3B8; /* Неактивні елементи */
+  --color-pCol6: #64748B; /* Другорядний текст */
+  --color-pCol7: #475569; /* Основний текст */
+  --color-pCol8: #334155; /* Заголовки */
+  --color-pCol9: #1E293B; /* Темний текст */
+  --color-pCol10: #0F766E; /* Бірюзовий акцент */
+  --color-pCol11: #CCFBF1; /* Активний фон */
+  --color-pCol12: #DC2626; /* Помилки */
+
+  /* Додаткові семантичні кольори */
+  --rw-page: #F8FAFC;
+  --rw-surface: #FFFFFF;
+  --rw-section: #F1F5F9;
+  --rw-topic: #F8FAFC;
+  --rw-border: #E2E8F0;
+  --rw-text: #334155;
+  --rw-muted: #64748B;
+  --rw-accent: #0F766E;
+  --rw-accent-soft: #CCFBF1;
+  --rw-hover: #F1F5F9;
+  --rw-selected: #CCFBF1;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--rw-page);
+  color: var(--rw-text);
+}
+
 }
 
 /* =================== */

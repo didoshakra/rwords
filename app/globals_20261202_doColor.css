@@ -1,30 +1,4 @@
-/* =================== */
-/* 2️⃣ Підключення тем */
-/* =================== */
-/* ВСЕ @import має бути тут, поза @layer */
-@import "@/styles/themes/tIndigo.css";
-@import "@/styles/themes/tPink.css";
-@import "@/styles/themes/tGreen.css";
-@import "@/styles/themes/tAmber.css";
-@import "@/styles/themes/tGray.css";
-@import "@/styles/themes/tLime.css";
-@import "@/styles/themes/tRed.css";
-@import "@/styles/themes/tYellow.css";
-@import "@/styles/themes/tEmerald.css";
-@import "@/styles/themes/tTeal.css";
-@import "@/styles/themes/tCyan.css";
-@import "@/styles/themes/tSky.css";
-@import "@/styles/themes/tBlue.css";
-@import "@/styles/themes/tViolet.css";
-@import "@/styles/themes/tPurple.css";
-@import "@/styles/themes/tFuchsia.css";
-@import "@/styles/themes/tRose.css";
-@import "@/styles/themes/tOrange.css";
-@import "@/styles/themes/tZinc.css";
-@import "@/styles/themes/tNeutral.css";
-@import "@/styles/themes/tStone.css";
-
-/* =================== */
+/* ========globals_20261202_doColor=========== */
 /* 1️⃣ Підключення Tailwind */
 /* =================== */
 @tailwind base;
@@ -35,9 +9,10 @@
 /* 3️⃣ Основні CSS-перемінні (root) і базові стилі */
 /* =================== */
 @layer base {
-  html {
+  /* html {  */
+  :root {
     --color-pCol0: #ecfdf5;
-    --color-pCol1: #d1fae5;
+    /* --color-pCol1: #d1fae5;
     --color-pCol2: #a7f3d0;
     --color-pCol3: #6ee7b7;
     --color-pCol4: #34d399;
@@ -49,6 +24,20 @@
     --color-pCol10: #e11d48;
     --color-pCol11: #c026d3;
     --color-pCol12: #ccfbf1;
+     --color-pCol0: #ecfeff; */
+    --color-pCol0: #f0fdfa;
+    --color-pCol1: #ccfbf1;
+    --color-pCol2: #99f6e4;
+    --color-pCol3: #5eead4;
+    --color-pCol4: #2dd4bf;
+    --color-pCol5: #0d9488;
+    --color-pCol6: #0f766e;
+    --color-pCol7: #0f766e;
+    --color-pCol8: #115e59;
+    --color-pCol9: #134e4a;
+    --color-pCol10: #dc2626; /* red-600 */
+    --color-pCol11: #d97706; /* amber-600 */
+    --color-pCol12: #a5f3fc; /* cyan-200 — легкий споріднений фон */
   }
 
   /* Можна додати глобальні базові стилі тут */

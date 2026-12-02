@@ -2,12 +2,12 @@
   "name": "rnext14",
   "version": "0.1.0",
   "private": true,
-    "scripts": {
-        "dev": "next dev",
-        "build": "next build",
-        "start": "next start",
-        "lint": "next lint"
-    },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
   "dependencies": {
     "@google/genai": "^1.52.0",
     "@mozilla/readability": "^0.6.0",
@@ -19,6 +19,7 @@
     "file-saver": "^2.0.5",
     "google-auth-library": "^10.6.2",
     "jsdom": "^29.1.1",
+    "lucide-react": "^1.86.0",
     "next": "^16.1.4",
     "next-auth": "^4.24.11",
     "next-themes": "^0.4.6",
