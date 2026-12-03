@@ -1,7 +1,7 @@
 // app/api/extension/translate/route.js — для попапу розширення, щоб показати переклад одразу після виділення (до натискання "Додати"):
 import { NextResponse } from "next/server"
 import { getUserFromToken, getBearerToken } from "@/lib/apiToken"
-import { translateText } from "@/app/actions/words/wordActions"
+import { translateText } from "@/lib/wordsCore"
 
 export async function POST(request) {
   try {

@@ -1,7 +1,10 @@
-// topicActions.js
+// app/actions/words/topicActions.js
 "use server"
 
 import { sql } from "@/lib/dbConfig"
+import { requireUser } from "@/lib/requireUser"
+
+const canEdit = (user, ownerId) => user.role === "admin" || Number(user.id) === Number(ownerId)
 
 export async function getTopics() {
   const result = await sql`
@@ -13,8 +16,8 @@ export async function getTopics() {
   return result
 }
 
-export async function createTopic(form, user_id) {
-  if (!user_id) throw new Error("Користувач не авторизований")
+export async function createTopic(form) {
+  const user = await requireUser()
 
   const { name, link = "", section_id = 1 } = form
 
@@ -23,22 +26,19 @@ export async function createTopic(form, user_id) {
 
   const result = await sql`
     INSERT INTO topics (name, link, pn, section_id, user_id)
-    VALUES (${name}, ${link}, ${pn}, ${section_id}, ${user_id})
+    VALUES (${name}, ${link}, ${pn}, ${section_id}, ${Number(user.id)})
     RETURNING *
   `
   return result[0]
 }
 
-export async function updateTopic(id, form, user) {
-  if (!user) throw new Error("Користувач не авторизований")
+export async function updateTopic(id, form) {
+  const user = await requireUser()
 
   const result = await sql`SELECT user_id, section_id FROM topics WHERE id = ${id}`
   const topic = result[0]
   if (!topic) throw new Error("Топік не знайдено")
-
-  if (user.role !== "admin" && user.id !== topic.user_id) {
-    throw new Error("Недостатньо прав для редагування")
-  }
+  if (!canEdit(user, topic.user_id)) throw new Error("Недостатньо прав для редагування")
 
   const { name, link = "", section_id = 1 } = form
 
@@ -57,51 +57,41 @@ export async function updateTopic(id, form, user) {
   `
 }
 
-export async function deleteTopic(id, user) {
-  if (!user) throw new Error("Користувач не авторизований")
+export async function deleteTopic(id) {
+  const user = await requireUser()
 
   const result = await sql`SELECT user_id FROM topics WHERE id = ${id}`
   const topic = result[0]
   if (!topic) throw new Error("Топік не знайдено")
-
-  if (user.role !== "admin" && user.id !== topic.user_id) {
-    throw new Error("Недостатньо прав для видалення")
-  }
+  if (!canEdit(user, topic.user_id)) throw new Error("Недостатньо прав для видалення")
 
   await sql`DELETE FROM topics WHERE id = ${id}`
 }
 
-export async function deleteTopics(ids, userId, role) {
-  console.log("topicActions/deleteTopics/ids", ids)
-  if (!userId) throw new Error("Користувач не авторизований")
+// Видалити кілька тем: адмін усі, інші лише свої
+export async function deleteTopics(ids) {
+  const user = await requireUser()
   if (!Array.isArray(ids) || ids.length === 0) return
 
-  if (role !== "admin") {
-    // Видаляємо лише ті топіки, які належать користувачу
-    await sql`
-      DELETE FROM topics
-      WHERE id = ANY(${ids}) AND user_id = ${userId}
-    `
+  if (user.role === "admin") {
+    await sql`DELETE FROM topics WHERE id = ANY(${ids})`
   } else {
-    // Адмін може видаляти всі топіки незалежно від власника
-    await sql`
-      DELETE FROM topics
-      WHERE id = ANY(${ids})
-    `
+    await sql`DELETE FROM topics WHERE id = ANY(${ids}) AND user_id = ${Number(user.id)}`
   }
 }
+
 export async function checkTopicRelations(ids) {
   const result = await sql`
     SELECT DISTINCT topic_id
     FROM words
     WHERE topic_id = ANY(${ids})
   `
-  return result.map((r) => r.topic_id) // список id, які мають зв’язки
+  return result.map((r) => r.topic_id) // список id, які мають зв'язки
 }
 
-// Перерахунок pn тем після переміщення
-export async function updateTopicsPn(topics, userId) {
-  if (!userId) throw new Error("Користувач не авторизований")
+// Перерахунок pn тем після переміщення (усі, хто увійшов, як і для правил)
+export async function updateTopicsPn(topics) {
+  await requireUser()
   if (!topics || topics.length === 0) return
 
   const ids = topics.map((t) => t.id)

@@ -90,7 +90,7 @@ export default function TopicsPage() {
   const openAddModal = () => {
     setId(null)
     setName("")
-    setLink(t.link || "")
+    setLink("")
     setPn("")
     setSectionId("")
     setModal({ type: "add" })
@@ -133,10 +133,10 @@ export default function TopicsPage() {
     startTransition(async () => {
       try {
         if (modal?.type === "edit") {
-          await updateTopic(id, data, user)
+          await updateTopic(id, data)
           setMessage("Топік оновлено")
         } else {
-          await createTopic(data, user.id)
+          await createTopic(data)
           setMessage("Топік створено")
         }
         closeModal()
@@ -165,7 +165,6 @@ export default function TopicsPage() {
   const handleThemeDownload = (t) => {
     console.log("topics/handleDelete/t=", t)
     if (!confirm(`Ви впевнені, що хочете завантажити ${t.length} тем?`)) return
-
   }
 
   const deleteSelectedTopics = async (selectedTopics) => {
@@ -177,7 +176,7 @@ export default function TopicsPage() {
     }
 
     // 1️⃣ Фільтруємо свої топіки
-    const ownTopics = selectedTopics.filter((t) => user.role === "admin" || t.user_id === user.id)
+    const ownTopics = selectedTopics.filter((t) => user.role === "admin" || Number(t.user_id) === Number(user.id))
     const ownIds = ownTopics.map((t) => t.id)
     const othersCount = selectedTopics.length - ownTopics.length
 
@@ -222,7 +221,7 @@ export default function TopicsPage() {
 
     // 4️⃣ Видалення
     try {
-      await deleteTopics(ownIds, user.id, user.role)
+      await deleteTopics(ownIds)
       setMessage(`🗑️ Видалено ${ownIds.length} топіків`)
       setActionsOk(true)
       loadTopics()

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { getUserFromToken, getBearerToken } from "@/lib/apiToken"
-import { getOrCreateInboxTopic, addWordFromReader } from "@/app/actions/words/wordActions"
+import { getOrCreateInboxTopic, addWordFromReader } from "@/lib/wordsCore"
 
 export async function POST(request) {
   try {

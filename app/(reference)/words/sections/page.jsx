@@ -76,10 +76,10 @@ export default function SectionsPage() {
       try {
         if (!user) throw new Error("Потрібна авторизація")
         if (modal?.type === "edit") {
-          await updateSection(modal.section.id, { name,  pn }, user)
+          await updateSection(modal.section.id, { name, pn })
           setMessage("Секцію оновлено")
         } else {
-          await createSection({ name, pn }, user.id)
+          await createSection({ name, pn })
           setMessage("Секцію додано")
         }
         closeModal()
@@ -111,7 +111,7 @@ export default function SectionsPage() {
       try {
         // t — це масив секцій, треба передати масив id
         const ids = t.map((s) => s.id)
-        await deleteSections(ids, user.id, user.role)
+        await deleteSections(ids)
         setMessage("Видалено")
         loadSections()
       } catch (err) {
@@ -133,7 +133,6 @@ export default function SectionsPage() {
       markIfOwner: true, // 🚀 нове поле
     },
     { label: "Група", accessor: "name", type: "text", width: 250 },
-
   ]
   return (
     <main className="p-6 max-w-4xl mx-auto">

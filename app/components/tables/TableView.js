@@ -871,9 +871,6 @@ export default function TableView({
                     <>
                       <Trash2 size={16} /> Видалити
                     </>
-                    <>
-                      <ArrowUpDown size={16} /> Перемістити
-                    </>
                   </button>
                 )}
                 {onSavePn && (
@@ -888,7 +885,9 @@ export default function TableView({
                     }}
                     className={primaryButton}
                   >
-                    🔀 Перемістити
+                    <>
+                      <ArrowUpDown size={16} /> Перемістити
+                    </>
                   </button>
                 )}
               </>

@@ -1,8 +1,12 @@
-// wordActions.js
+// app/actions/words/wordActions.js
 "use server"
 
 import { sql } from "@/lib/dbConfig"
 import { parseImportText } from "@/lib/importParser"
+import { requireUser } from "@/lib/requireUser"
+import * as core from "@/lib/wordsCore"
+
+const canEdit = (user, ownerId) => user.role === "admin" || Number(user.id) === Number(ownerId)
 
 export async function getWords() {
   const result = await sql`
@@ -14,12 +18,11 @@ export async function getWords() {
   return result
 }
 
-export async function createWord(form, userId) {
-  if (!userId) throw new Error("Користувач не авторизований")
+export async function createWord(form) {
+  const user = await requireUser()
 
   const { word, translation = "", topic_id = 1, know = false, img = "", group_key = "", type = "word" } = form
 
-  // Беремо максимальний pn теми
   const maxPnRes = await sql`
     SELECT MAX(pn) AS maxpn FROM words WHERE topic_id = ${topic_id}
   `
@@ -27,22 +30,19 @@ export async function createWord(form, userId) {
 
   const result = await sql`
     INSERT INTO words (word, translation, topic_id, pn, know, img, group_key, type, user_id)
-    VALUES (${word}, ${translation}, ${topic_id}, ${pn}, ${know}, ${img}, ${group_key}, ${type}, ${userId})
+    VALUES (${word}, ${translation}, ${topic_id}, ${pn}, ${know}, ${img}, ${group_key}, ${type}, ${Number(user.id)})
     RETURNING *
   `
   return result[0]
 }
 
-export async function updateWord(id, form, userId, role) {
-  if (!userId) throw new Error("Користувач не авторизований")
+export async function updateWord(id, form) {
+  const user = await requireUser()
 
   const result = await sql`SELECT user_id, topic_id FROM words WHERE id = ${id}`
   const existing = result[0]
   if (!existing) throw new Error("Слово не знайдено")
-
-  if (role !== "admin" && userId !== existing.user_id) {
-    throw new Error("Недостатньо прав для редагування")
-  }
+  if (!canEdit(user, existing.user_id)) throw new Error("Недостатньо прав для редагування")
 
   const { word: w, translation = "", topic_id, know = false, img = "", group_key = "", type = "word" } = form
 
@@ -69,40 +69,32 @@ export async function updateWord(id, form, userId, role) {
   `
 }
 
-export async function deleteWords(ids, userId, role) {
-  console.log("wordActions/deleteWords/ids=", ids)
-  if (!userId) throw new Error("Користувач не авторизований")
+// Видалення: адмін усі, інші лише свої
+export async function deleteWords(ids) {
+  const user = await requireUser()
   if (!Array.isArray(ids) || ids.length === 0) return
 
-  if (role !== "admin") {
-    await sql`
-      DELETE FROM words
-      WHERE id = ANY(${ids}) AND user_id = ${userId}
-    `
+  if (user.role === "admin") {
+    await sql`DELETE FROM words WHERE id = ANY(${ids})`
   } else {
-    await sql`
-      DELETE FROM words
-      WHERE id = ANY(${ids})
-    `
+    await sql`DELETE FROM words WHERE id = ANY(${ids}) AND user_id = ${Number(user.id)}`
   }
 }
 
-export async function updateWordPn(id, pn, userId, role) {
-  if (!userId) throw new Error("Користувач не авторизований")
+export async function updateWordPn(id, pn) {
+  const user = await requireUser()
 
   const [word] = await sql`SELECT user_id FROM words WHERE id = ${id}`
   if (!word) throw new Error("Слово не знайдено")
-
-  if (role !== "admin" && userId !== word.user_id) {
-    throw new Error("Недостатньо прав")
-  }
+  if (!canEdit(user, word.user_id)) throw new Error("Недостатньо прав")
 
   await sql`UPDATE words SET pn = ${pn} WHERE id = ${id}`
 }
 
 // для розбивки на куски importCSV
-export async function importBatch(sections, userId) {
-  if (!userId) throw new Error("Користувач не авторизований")
+export async function importBatch(sections) {
+  const user = await requireUser()
+  const userId = Number(user.id)
 
   let importedWordsCount = 0
   let skippedWordsCount = 0
@@ -125,7 +117,7 @@ export async function importBatch(sections, userId) {
         INSERT INTO sections (name, link, pn, user_id)
         VALUES (${section.name}, ${section.link || ""}, ${maxPn + 1}, ${userId})
         RETURNING id
-        `
+      `
       sectionId = insertSectionRes[0].id
       importedSectionsCount++
     }
@@ -145,9 +137,9 @@ export async function importBatch(sections, userId) {
         `
         const maxPnTopic = maxPnTopicRes[0].maxPn || 0
         const insertTopicRes = await sql`
-            INSERT INTO topics (name, link, section_id, pn, user_id)
-            VALUES (${topic.name}, ${topic.link || ""}, ${sectionId}, ${maxPnTopic + 1}, ${userId})
-            RETURNING id
+          INSERT INTO topics (name, link, section_id, pn, user_id)
+          VALUES (${topic.name}, ${topic.link || ""}, ${sectionId}, ${maxPnTopic + 1}, ${userId})
+          RETURNING id
         `
         topicId = insertTopicRes[0].id
         importedTopicsCount++
@@ -161,11 +153,11 @@ export async function importBatch(sections, userId) {
       for (const { word, group_key, type, translation, img } of topic.words) {
         // Дублікат: збіг за всіма заповненими полями (слово і/або переклад) у цій темі
         const wordExistRes = await sql`
-            SELECT id FROM words
-            WHERE topic_id = ${topicId}
-            ${word ? sql`AND word = ${word}` : sql``}
-            ${translation ? sql`AND translation = ${translation}` : sql``}
-            `
+          SELECT id FROM words
+          WHERE topic_id = ${topicId}
+          ${word ? sql`AND word = ${word}` : sql``}
+          ${translation ? sql`AND translation = ${translation}` : sql``}
+        `
         if (wordExistRes.length === 0) {
           pn++
           await sql`
@@ -190,8 +182,8 @@ export async function importBatch(sections, userId) {
   }
 }
 
-export async function importCSV(fileContent, userId) {
-  if (!userId) throw new Error("Користувач не авторизований")
+export async function importCSV(fileContent) {
+  await requireUser()
   try {
     return parseImportText(fileContent)
   } catch (error) {
@@ -200,64 +192,29 @@ export async function importCSV(fileContent, userId) {
   }
 }
 
-// Переклад api.mymemory
-// export async function translateWord(id, textToTranslate, fromLanguage, toLanguage, reversTranslate = false) {
-//   const apiUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
-//     textToTranslate,
-//   )}&langpair=${fromLanguage}|${toLanguage}`
-
-//   const res = await fetch(apiUrl)
-//   if (!res.ok) throw new Error("Не вдалося перекласти слово")
-
-//   const data = await res.json()
-//   const translated = data?.responseData?.translatedText ?? ""
-//   const cleaned = translated.replace(/(^-+)|(-+$)/g, "").trim()
-
-//   if (reversTranslate) {
-//     await sql`UPDATE words SET word = ${cleaned} WHERE id = ${id}`
-//   } else {
-//     await sql`UPDATE words SET translation = ${cleaned} WHERE id = ${id}`
-//   }
-
-//   return cleaned
-// }
-
-// Переклад deepl.com
+// Переклад слова з записом у БД (deepl.com): лише власник або адмін
 export async function translateWord(id, textToTranslate, fromLanguage, toLanguage, reversTranslate = false) {
-  const res = await fetch("https://api-free.deepl.com/v2/translate", {
-    method: "POST",
-    headers: {
-      Authorization: `DeepL-Auth-Key ${process.env.DEEPL_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      text: [textToTranslate],
-      source_lang: fromLanguage.toUpperCase(),
-      target_lang: toLanguage.toUpperCase(),
-    }),
-  })
+  const user = await requireUser()
 
-  if (!res.ok) {
-    const errBody = await res.text().catch(() => "")
-    console.error("DeepL API error:", res.status, errBody)
-    throw new Error(`DeepL ${res.status}: ${errBody || "Не вдалося перекласти слово"}`)
-  }
+  const [row] = await sql`SELECT user_id FROM words WHERE id = ${id}`
+  if (!row) throw new Error("Слово не знайдено")
+  if (!canEdit(user, row.user_id)) throw new Error("Недостатньо прав")
 
-  const data = await res.json()
-  const translated = data?.translations?.[0]?.text ?? ""
-  const cleaned = translated.replace(/(^-+)|(-+$)/g, "").trim()
+  const cleaned = await core.translateText(textToTranslate, fromLanguage, toLanguage)
+  const trimmed = cleaned.replace(/(^-+)|(-+$)/g, "").trim()
 
   if (reversTranslate) {
-    await sql`UPDATE words SET word = ${cleaned} WHERE id = ${id}`
+    await sql`UPDATE words SET word = ${trimmed} WHERE id = ${id}`
   } else {
-    await sql`UPDATE words SET translation = ${cleaned} WHERE id = ${id}`
+    await sql`UPDATE words SET translation = ${trimmed} WHERE id = ${id}`
   }
 
-  return cleaned
+  return trimmed
 }
 
-// Перерахунок pn після переміщення рядків
+// Перерахунок pn після переміщення рядків (усі, хто увійшов, як і для правил)
 export async function updateWordsPn(words) {
+  await requireUser()
   if (!words || words.length === 0) return
 
   const ids = words.map((w) => w.id)
@@ -270,146 +227,20 @@ export async function updateWordsPn(words) {
     WHERE w.id = v.id
   `
 }
-// функція перекладу для читача (без запису в БД):
-export async function translateText(text, fromLanguage, toLanguage) {
-  const res = await fetch("https://api-free.deepl.com/v2/translate", {
-    method: "POST",
-    headers: {
-      Authorization: `DeepL-Auth-Key ${process.env.DEEPL_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      text: [text],
-      source_lang: fromLanguage.toUpperCase(),
-      target_lang: toLanguage.toUpperCase(),
-    }),
-  })
 
-  if (!res.ok) throw new Error("Не вдалося перекласти")
-
-  const data = await res.json()
-  return data?.translations?.[0]?.text ?? ""
+// Обгортки для читача на сайті: користувач із сесії
+export async function getOrCreateInboxTopic(textTitle) {
+  const user = await requireUser()
+  return core.getOrCreateInboxTopic(Number(user.id), user.name, textTitle)
 }
 
-// **********
-// Знаходить або створює персональну секцію юзера + тему по назві тексту
-export async function getOrCreateInboxTopic(userId, userName, textTitle) {
-  if (!userId) throw new Error("Користувач не авторизований")
-
-  const topicName = textTitle?.trim() || new Date().toLocaleDateString("uk-UA")
-
-  // 1. Шукаємо персональну секцію юзера (is_private = true + user_id)
-  let sectionId
-  let sectionName
-  const sectionRes = await sql`
-    SELECT id, name FROM sections
-    WHERE is_private = true
-      AND user_id = ${userId}
-    LIMIT 1
-  `
-
-  if (sectionRes.length > 0) {
-    sectionId = sectionRes[0].id
-    sectionName = sectionRes[0].name
-  } else {
-    sectionName = `${userName || "Користувач"}_${userId}`
-    const maxPnRes = await sql`SELECT MAX(pn) AS maxpn FROM sections`
-    const pn = (maxPnRes[0].maxpn || 0) + 1
-    const inserted = await sql`
-        INSERT INTO sections (name, pn, user_id, is_private)
-        VALUES (${sectionName}, ${pn}, ${userId}, true)
-        RETURNING id, name
-    `
-    sectionId = inserted[0].id
-    sectionName = inserted[0].name
-  }
-
-  // 2. Шукаємо тему по назві тексту в цій секції — якщо є, не створюємо нову
-  let topicId
-  const topicRes = await sql`
-    SELECT id FROM topics
-    WHERE name = ${topicName}
-      AND section_id = ${sectionId}
-    LIMIT 1
-  `
-
-  if (topicRes.length > 0) {
-    topicId = topicRes[0].id
-  } else {
-    const maxPnRes = await sql`SELECT MAX(pn) AS maxpn FROM topics WHERE section_id = ${sectionId}`
-    const pn = (maxPnRes[0].maxpn || 0) + 1
-    const inserted = await sql`
-        INSERT INTO topics (name, section_id, pn, user_id)
-        VALUES (${topicName}, ${sectionId}, ${pn}, ${userId})
-        RETURNING id
-    `
-    topicId = inserted[0].id
-  }
-
-  return { topicId, sectionName, topicName }
+export async function addWordFromReader(foreignText, nativeTranslation, topicId, force = false, forcedType = null) {
+  const user = await requireUser()
+  return core.addWordFromReader(foreignText, nativeTranslation, topicId, Number(user.id), force, forcedType)
 }
 
-// Додавання слова з читача з перевіркою дублікатів
-// word = переклад рідною (як у решті застосунку), translation = іноземний текст з читача
-export async function addWordFromReader(
-  foreignText,
-  nativeTranslation,
-  topicId,
-  userId,
-  force = false,
-  forcedType = null,
-) {
-  if (!userId) throw new Error("Користувач не авторизований")
-
-  const foreignNorm = foreignText.trim().toLowerCase()
-
-  if (!force) {
-    // Дублікат шукаємо по іноземному тексту — він тепер у колонці translation
-    const existing = await sql`
-      SELECT words.id, words.user_id, topics.name AS topic_name, sections.name AS section_name
-      FROM words
-      JOIN topics ON words.topic_id = topics.id
-      JOIN sections ON topics.section_id = sections.id
-      WHERE LOWER(words.translation) = ${foreignNorm}
-        AND (sections.is_private = false OR words.user_id = ${userId})
-      LIMIT 1
-    `
-
-    if (existing.length > 0) {
-      const isMine = existing[0].user_id === userId
-      return {
-        status: "duplicate",
-        isMine,
-        existingIn: `${existing[0].section_name} → ${existing[0].topic_name}`,
-      }
-    }
-  }
-
-  const maxPnRes = await sql`SELECT MAX(pn) AS maxpn FROM words WHERE topic_id = ${topicId}`
-  const pn = (maxPnRes[0].maxpn || 0) + 1
-
-  const wordCount = foreignText.trim().split(/\s+/).length
-  const autoType = wordCount === 1 ? "word" : "phrase"
-  const type = ["word", "phrase", "sentence"].includes(forcedType) ? forcedType : autoType
-
-  const result = await sql`
-    INSERT INTO words (word, translation, topic_id, pn, know, img, group_key, type, user_id)
-    VALUES (${nativeTranslation.trim()}, ${foreignText.trim()}, ${topicId}, ${pn}, false, '', ${foreignNorm}, ${type}, ${userId})
-    RETURNING *
-  `
-  return { status: "added", word: result[0] }
-}
-
-// Отримати всі видимі юзеру іноземні слова для підсвічування в читачі (свої + публічні)
-// Іноземний текст тепер лежить у колонці translation
-export async function getUserWordsSet(userId) {
-  if (!userId) return []
-  const result = await sql`
-    SELECT DISTINCT LOWER(words.translation) AS word
-    FROM words
-    JOIN topics ON words.topic_id = topics.id
-    JOIN sections ON topics.section_id = sections.id
-    WHERE sections.is_private = false OR words.user_id = ${userId}
-  `
-  return result.map((r) => r.word)
+export async function getUserWordsSet() {
+  const user = await requireUser().catch(() => null)
+  if (!user) return []
+  return core.getUserWordsSet(Number(user.id))
 }

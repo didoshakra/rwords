@@ -10,7 +10,7 @@ import CustomDialog from "@/app/components/dialogs/CustomDialog"
 import { useAuth } from "@/app/context/AuthContext" //Чи вхід з застосунку
 import { getSections } from "@/app/actions/pictures/picturesSectionActions"
 import { getTopics } from "@/app/actions/pictures/picturesTopicActions"
-import { getPictures, createPicture, updatePicture, deletePictures } from "@/app/actions/pictures/picturesActions"
+import { getPictures, updatePicture, deletePictures } from "@/app/actions/pictures/picturesActions"
 import { createPictureFromFile } from "@/app/actions/pictures/picturesActions"
 
 function Modal({ open, onClose, children }) {
@@ -287,7 +287,7 @@ export default function PicturesPage() {
     startTransition(async () => {
       try {
         if (modal?.type === "edit") {
-          await updatePicture(id, data, user?.id, user?.role)
+          await updatePicture(id, data)
           setMessage("запис оновлена")
         } else {
           // Додавання одного або кількох файлів
@@ -297,7 +297,6 @@ export default function PicturesPage() {
               pictures_name: item.pictures_name.trim(),
               title: item.title?.trim() || item.pictures_name.trim(),
               topic_id: Number(topic_id),
-              user_id: user.id,
             })
           }
           setMessage(`Завантажено ${selectedFiles.length} файлів`)
@@ -352,7 +351,9 @@ export default function PicturesPage() {
     console.log("pictures/deleteSelected1")
 
     // Визначаємо, які записи належать користувачу
-    const ownPictures = selectedPictures.filter((w) => user.role === "admin" || w.user_id === user.id)
+        const ownPictures = selectedPictures.filter(
+          (w) => user.role === "admin" || Number(w.user_id) === Number(user.id),
+        )
     const ownIds = ownPictures.map((w) => w.id)
     const othersCount = selectedPictures.length - ownPictures.length
     console.log("pictures/deleteSelected2")

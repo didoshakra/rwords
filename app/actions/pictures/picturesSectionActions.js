@@ -1,7 +1,10 @@
-// actions/pictures/picturesSectionActions.js
+// app/actions/pictures/picturesSectionActions.js
 "use server"
 
 import { sql } from "@/lib/dbConfig"
+import { requireUser } from "@/lib/requireUser"
+
+const canEdit = (user, ownerId) => user.role === "admin" || Number(user.id) === Number(ownerId)
 
 // Отримати всі секції (усі бачать)
 export async function getSections() {
@@ -11,12 +14,12 @@ export async function getSections() {
     LEFT JOIN users ON pictures_sections.user_id = users.id
     ORDER BY pictures_sections.pn, pictures_sections.id
   `
-  return result // повертаємо масив рядків напряму
+  return result
 }
 
 // Створити секцію (тільки зареєстровані користувачі)
-export async function createSection(form, user_id) {
-  if (!user_id) throw new Error("Користувач не авторизований")
+export async function createSection(form) {
+  const user = await requireUser()
 
   const { name } = form
 
@@ -24,24 +27,21 @@ export async function createSection(form, user_id) {
   const pn = (maxPnRes[0].maxpn || 0) + 1
 
   const result = await sql`
-    INSERT INTO pictures_sections (name,pn, user_id)
-    VALUES (${name}, ${pn}, ${user_id})
+    INSERT INTO pictures_sections (name, pn, user_id)
+    VALUES (${name}, ${pn}, ${Number(user.id)})
     RETURNING *
   `
-  return result[0] // повертаємо вставлену секцію
+  return result[0]
 }
 
 // Оновити секцію (тільки власник або адмін)
-export async function updateSection(id, form, user) {
-  if (!user) throw new Error("Користувач не авторизований")
+export async function updateSection(id, form) {
+  const user = await requireUser()
 
   const result = await sql`SELECT user_id FROM pictures_sections WHERE id = ${id}`
   const section = result[0]
   if (!section) throw new Error("Секція не знайдена")
-
-  if (user.role !== "admin" && user.id !== section.user_id) {
-    throw new Error("Недостатньо прав для редагування")
-  }
+  if (!canEdit(user, section.user_id)) throw new Error("Недостатньо прав для редагування")
 
   const { name } = form
 
@@ -53,36 +53,25 @@ export async function updateSection(id, form, user) {
 }
 
 // Видалити секцію (тільки власник або адмін)
-export async function deleteSection(id, user) {
-  if (!user) throw new Error("Користувач не авторизований")
+export async function deleteSection(id) {
+  const user = await requireUser()
 
   const result = await sql`SELECT user_id FROM pictures_sections WHERE id = ${id}`
   const section = result[0]
   if (!section) throw new Error("Секція не знайдена")
-
-  if (user.role !== "admin" && user.id !== section.user_id) {
-    throw new Error("Недостатньо прав для видалення")
-  }
+  if (!canEdit(user, section.user_id)) throw new Error("Недостатньо прав для видалення")
 
   await sql`DELETE FROM pictures_sections WHERE id = ${id}`
 }
-// Видалити кілька секцій (масив id, тільки власник або адмін)
-export async function deleteSections(ids, userId, role) {
-  console.log("sectionActions/deletePicturesSections/ids", ids)
-  if (!userId) throw new Error("Користувач не авторизований")
+
+// Видалити кілька секцій: адмін усі, інші лише свої
+export async function deleteSections(ids) {
+  const user = await requireUser()
   if (!Array.isArray(ids) || ids.length === 0) return
 
-  if (role !== "admin") {
-    // Видаляємо лише ті секції, які належать користувачу
-    await sql`
-      DELETE FROM pictures_sections
-      WHERE id = ANY(${ids}) AND user_id = ${userId}
-    `
+  if (user.role === "admin") {
+    await sql`DELETE FROM pictures_sections WHERE id = ANY(${ids})`
   } else {
-    // Адмін може видаляти всі секції незалежно від власника
-    await sql`
-      DELETE FROM pictures_sections
-      WHERE id = ANY(${ids})
-    `
+    await sql`DELETE FROM pictures_sections WHERE id = ANY(${ids}) AND user_id = ${Number(user.id)}`
   }
 }

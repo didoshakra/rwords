@@ -1,25 +1,35 @@
-// sectionActions.js
+// app/actions/words/sectionActions.js
 "use server"
 
 import { sql } from "@/lib/dbConfig"
+import { requireUser, getOptionalUser } from "@/lib/requireUser"
 
-// Отримати всі секції (усі бачать)
-export async function getSections(user_id = null, role = null) {
-  const result = await sql`
+const canEdit = (user, ownerId) => user.role === "admin" || Number(user.id) === Number(ownerId)
+
+// Отримати секції: гості бачать публічні, користувач ще й свої, адмін усі
+export async function getSections() {
+  const user = await getOptionalUser()
+  const isAdmin = user?.role === "admin"
+  const userId = user ? Number(user.id) : null
+
+  const filter = isAdmin
+    ? sql``
+    : userId
+      ? sql`WHERE sections.is_private = false OR sections.user_id = ${userId}`
+      : sql`WHERE sections.is_private = false`
+
+  return await sql`
     SELECT sections.*, users.name AS user_name
     FROM sections
     LEFT JOIN users ON sections.user_id = users.id
-    WHERE sections.is_private = false
-       OR sections.user_id = ${user_id}
-       OR ${role} = 'admin'
+    ${filter}
     ORDER BY sections.pn, sections.id
   `
-  return result
 }
 
 // Створити секцію (тільки зареєстровані користувачі)
-export async function createSection(form, user_id) {
-  if (!user_id) throw new Error("Користувач не авторизований")
+export async function createSection(form) {
+  const user = await requireUser()
 
   const { name, link = "", is_private = false } = form
 
@@ -28,71 +38,57 @@ export async function createSection(form, user_id) {
 
   const result = await sql`
     INSERT INTO sections (name, link, pn, user_id, is_private)
-    VALUES (${name}, ${link}, ${pn}, ${user_id}, ${is_private})
+    VALUES (${name}, ${link}, ${pn}, ${Number(user.id)}, ${is_private})
     RETURNING *
   `
   return result[0]
 }
 
 // Оновити секцію (тільки власник або адмін)
-export async function updateSection(id, form, user) {
-  if (!user) throw new Error("Користувач не авторизований")
+export async function updateSection(id, form) {
+  const user = await requireUser()
 
   const result = await sql`SELECT user_id FROM sections WHERE id = ${id}`
   const section = result[0]
   if (!section) throw new Error("Секція не знайдена")
-
-  if (user.role !== "admin" && user.id !== section.user_id) {
-    throw new Error("Недостатньо прав для редагування")
-  }
+  if (!canEdit(user, section.user_id)) throw new Error("Недостатньо прав для редагування")
 
   const { name, link = "", is_private = false } = form
 
   await sql`
-  UPDATE sections
-  SET name = ${name}, link = ${link}, is_private = ${is_private}
-  WHERE id = ${id}
+    UPDATE sections
+    SET name = ${name}, link = ${link}, is_private = ${is_private}
+    WHERE id = ${id}
   `
 }
 
 // Видалити секцію (тільки власник або адмін)
-export async function deleteSection(id, user) {
-  if (!user) throw new Error("Користувач не авторизований")
+export async function deleteSection(id) {
+  const user = await requireUser()
 
   const result = await sql`SELECT user_id FROM sections WHERE id = ${id}`
   const section = result[0]
   if (!section) throw new Error("Секція не знайдена")
-
-  if (user.role !== "admin" && user.id !== section.user_id) {
-    throw new Error("Недостатньо прав для видалення")
-  }
+  if (!canEdit(user, section.user_id)) throw new Error("Недостатньо прав для видалення")
 
   await sql`DELETE FROM sections WHERE id = ${id}`
 }
-// Видалити кілька секцій (масив id, тільки власник або адмін)
-export async function deleteSections(ids, userId, role) {
-  console.log("sectionActions/deleteSections/ids", ids)
-  if (!userId) throw new Error("Користувач не авторизований")
+
+// Видалити кілька секцій: адмін усі, інші лише свої
+export async function deleteSections(ids) {
+  const user = await requireUser()
   if (!Array.isArray(ids) || ids.length === 0) return
 
-  if (role !== "admin") {
-    // Видаляємо лише ті секції, які належать користувачу
-    await sql`
-      DELETE FROM sections
-      WHERE id = ANY(${ids}) AND user_id = ${userId}
-    `
+  if (user.role === "admin") {
+    await sql`DELETE FROM sections WHERE id = ANY(${ids})`
   } else {
-    // Адмін може видаляти всі секції незалежно від власника
-    await sql`
-      DELETE FROM sections
-      WHERE id = ANY(${ids})
-    `
+    await sql`DELETE FROM sections WHERE id = ANY(${ids}) AND user_id = ${Number(user.id)}`
   }
 }
 
-// Перерахунок pn секцій після переміщення
-export async function updateSectionsPn(sections, userId) {
-  if (!userId) throw new Error("Користувач не авторизований")
+// Перерахунок pn секцій після переміщення (усі, хто увійшов, як і для правил)
+export async function updateSectionsPn(sections) {
+  await requireUser()
   if (!sections || sections.length === 0) return
 
   const ids = sections.map((s) => s.id)
