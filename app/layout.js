@@ -4,11 +4,14 @@
 /* 2️⃣ Підключення тем */
 /* =================== */
 /* ВСЕ @import має бути тут, поза @layer */
+import "@/styles/themes/tSlateTeal.css"
+import "@/styles/themes/tNavy.css"
+import "@/styles/themes/tGraphite.css"
+import "@/styles/themes/tOlive.css" 
 import "@/styles/themes/tIndigo.css";
 import "@/styles/themes/tPink.css";
 import "@/styles/themes/tGreen.css";
 import "@/styles/themes/tAmber.css";
-import "@/styles/themes/tGray.css";
 import "@/styles/themes/tLime.css";
 import "@/styles/themes/tRed.css";
 import "@/styles/themes/tYellow.css";

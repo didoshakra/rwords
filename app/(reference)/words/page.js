@@ -167,6 +167,8 @@ const columns = [
   { label: "img", accessor: "img", type: "text", width: 50 },
 ]
 
+const isOwn = (user, row) => user && (user.role === "admin" || Number(row.user_id) === Number(user.id))
+
 export default function WordsPage() {
   // prors//Вхідні змінні які мають передаватись в майбутній TableView
   const { isFromApp } = useAuth() //Чи вхід з застосунку
@@ -190,7 +192,8 @@ export default function WordsPage() {
   const [importTextOpen, setImportTextOpen] = useState(false) //Ітмпорт тексту для розділення по реченнях
   // Стани для перекладу (useState та useRef)
   const [translate, setTranslate] = useState(false)
-  const [reversTranslate, setReversTranslate] = useState(false)
+  const [reversTranslate, setReversTranslate] = useState(false) // разовий напрямок поточного перекладу
+  const [pendingWords, setPendingWords] = useState(null) // слова, які чекають вибору напрямку
   const stopRequested = useRef(false)
   const translatedCountRef = useRef(0)
   const [actionsOk, setActionsOk] = useState(false) //Для успішноговиконання акцій(delete)
@@ -200,15 +203,13 @@ export default function WordsPage() {
   const [sectionModal, setSectionModal] = useState(null) // null | "add" | "edit"
   const [sectionId_f, setSectionId_f] = useState("")
   const [sectionName, setSectionName] = useState("")
-  const [sectionLnk, setSectionLnk] = useState("other")
-  const [sectionPn, setSectionPn] = useState(0)
+  const [sectionLnk, setSectionLnk] = useState("")
 
   // ── Модалка ТЕМИ ──
   const [topicModal, setTopicModal] = useState(null) // null | "add" | "edit"
   const [topicId_f, setTopicId_f] = useState(null)
   const [topicName, setTopicName] = useState("")
-  const [topicImg, setTopicImg] = useState("other")
-  const [topicPn, setTopicPn] = useState(0)
+  const [topicLnk, setTopicLnk] = useState("")
   const [topicSectionId, setTopicSectionId] = useState("")
   //
   const [playList, setPlayList] = useState(null)
@@ -235,7 +236,7 @@ export default function WordsPage() {
       .catch(() => setTopics([]))
   }
   const loadSections = () => {
-    getSections(user?.id, user?.role)
+    getSections()
       .then(setSections)
       .catch(() => setSections([]))
   }
@@ -244,8 +245,7 @@ export default function WordsPage() {
   const openAddSection = () => {
     setSectionId_f(null)
     setSectionName("")
-    setSectionLnk("other")
-    setSectionPn(0)
+    setSectionLnk("")
     setSectionModal("add")
     setMessage("")
   }
@@ -253,8 +253,7 @@ export default function WordsPage() {
   const openEditSection = (section) => {
     setSectionId_f(section.id)
     setSectionName(section.name)
-    setSectionLnk(section.link || "other")
-    setSectionPn(section.pn || 0)
+    setSectionLnk(section.link || "")
     setSectionModal("edit")
     setMessage("")
   }
@@ -263,8 +262,7 @@ export default function WordsPage() {
     setSectionModal(null)
     setSectionId_f(null)
     setSectionName("")
-    setSectionLnk("other")
-    setSectionPn(0)
+    setSectionLnk("")
     setMessage("")
   }
 
@@ -272,14 +270,14 @@ export default function WordsPage() {
     e.preventDefault()
     if (!user) return setMessage("Потрібна авторизація")
     if (!sectionName.trim()) return setMessage("Введіть назву секції")
-    const form = { name: sectionName.trim(), link: sectionLnk || "other" }
+    const form = { name: sectionName.trim(), link: sectionLnk.trim() }
     startTransition(async () => {
       try {
         if (sectionModal === "edit") {
-          await updateSection(sectionId_f, form, user)
+          await updateSection(sectionId_f, form)
           setMessage("Секцію оновлено")
         } else {
-          await createSection(form, user.id)
+          await createSection(form)
           setMessage("Секцію створено")
         }
         closeSectionModal()
@@ -294,9 +292,9 @@ export default function WordsPage() {
     if (!confirm(`Видалити ${sectionsToDelete.length} секцій? Усі теми і слова також будуть видалені!`)) return
     startTransition(async () => {
       try {
-        const ids = sectionsToDelete.filter((s) => user.role === "admin" || s.user_id === user.id).map((s) => s.id)
+        const ids = sectionsToDelete.filter((s) => isOwn(user, s)).map((s) => s.id)
         if (ids.length === 0) return setMessage("Нема власних секцій для видалення")
-        await deleteSections(ids, user?.id, user?.role)
+        await deleteSections(ids)
         setMessage(`🗑️ Видалено ${ids.length} секцій`)
         setActionsOk(true)
         loadSections()
@@ -312,9 +310,8 @@ export default function WordsPage() {
   const openAddTopic = (defaults = {}) => {
     setTopicId_f(null)
     setTopicName("")
-    setTopicImg("other")
-    setTopicPn(0)
-    setTopicSectionId(defaults.section_id?.toString() || "")
+    setTopicLnk("")
+    setTopicSectionId((defaults.section_id ?? defaults.id)?.toString() || "")
     setTopicModal("add")
     setMessage("")
   }
@@ -322,8 +319,7 @@ export default function WordsPage() {
   const openEditTopic = (topic) => {
     setTopicId_f(topic.id)
     setTopicName(topic.name)
-    setTopicImg(topic.link || "other")
-    setTopicPn(topic.pn || 0)
+    setTopicLnk(topic.link || "")
     setTopicSectionId(topic.section_id?.toString() || "")
     setTopicModal("edit")
     setMessage("")
@@ -333,8 +329,7 @@ export default function WordsPage() {
     setTopicModal(null)
     setTopicId_f(null)
     setTopicName("")
-    setTopicImg("other")
-    setTopicPn(0)
+    setTopicLnk("")
     setTopicSectionId("")
     setMessage("")
   }
@@ -347,16 +342,16 @@ export default function WordsPage() {
     if (!topicSectionId) return setMessage("Оберіть секцію")
     const form = {
       name: topicName.trim(),
-      link: topicImg || "other",
+      link: topicLnk.trim(),
       section_id: Number(topicSectionId),
     }
     startTransition(async () => {
       try {
         if (topicModal === "edit") {
-          await updateTopic(topicId_f, form, user)
+          await updateTopic(topicId_f, form)
           setMessage("Тему оновлено")
         } else {
-          await createTopic(form, user.id)
+          await createTopic(form)
           setMessage("Тему створено")
         }
         closeTopicModal()
@@ -368,7 +363,7 @@ export default function WordsPage() {
   }
 
   const handleDeleteTopics = async (topicsToDelete) => {
-    const ids = topicsToDelete.filter((t) => user.role === "admin" || t.user_id === user.id).map((t) => t.id)
+    const ids = topicsToDelete.filter((t) => isOwn(user, t)).map((t) => t.id)
     if (ids.length === 0) return setMessage("Нема власних тем для видалення")
 
     try {
@@ -378,7 +373,7 @@ export default function WordsPage() {
           ? `Видалити ${ids.length} тем? У ${withWords.length} темах є слова — вони також будуть видалені!`
           : `Видалити ${ids.length} тем?`
       if (!confirm(msg)) return
-      await deleteTopics(ids, user?.id, user?.role)
+      await deleteTopics(ids)
       setMessage(`🗑️ Видалено ${ids.length} тем`)
       setActionsOk(true)
       loadTopics()
@@ -434,12 +429,13 @@ export default function WordsPage() {
   const handleSubmit = (e) => {
     e.preventDefault()
     if (!user) return setMessage("Потрібна авторизація")
-    if (!word.trim()) return setMessage("Заповніть слово ")
+    if (!word.trim() && !translation.trim()) return setMessage("Заповніть слово або переклад")
     if (!section_id) return setMessage("Оберіть секцію")
     if (!topic_id) return setMessage("Оберіть топік")
-    const wordCount = word.trim().split(/\s+/).length
-    const resolvedGroupKey = group_key.trim() || (wordCount === 1 ? word.trim() : "")
-    const resolvedType = type || (wordCount === 1 ? "word" : /[.?!]$/.test(word) ? "sentence" : "phrase")
+        const base = word.trim() || translation.trim()
+        const wordCount = base.split(/\s+/).length
+        const resolvedGroupKey = group_key.trim() || (wordCount === 1 ? base : "")
+        const resolvedType = type || (wordCount === 1 ? "word" : /[.?!]$/.test(base) ? "sentence" : "phrase")
 
     const data = {
       word: word.trim(),
@@ -454,11 +450,10 @@ export default function WordsPage() {
     startTransition(async () => {
       try {
         if (modal?.type === "edit") {
-          //   await updateWord(id, data, user)
-          await updateWord(id, data, user?.id, user?.role)
+          await updateWord(id, data)
           setMessage("Слово оновлено")
         } else {
-          await createWord(data, user?.id)
+          await createWord(data)
           setMessage("Слово створено")
         }
         closeModal()
@@ -490,13 +485,13 @@ export default function WordsPage() {
 
   // Переміщення теми вгору/вниз у межах розділу (помилку показує меню)
   const handleMoveTopic = async (reordered) => {
-    await updateTopicsPn(reordered, user?.id)
+    await updateTopicsPn(reordered)
     loadTopics()
   }
 
   // Переміщення секції вгору/вниз (помилку показує меню)
   const handleMoveSection = async (reordered) => {
-    await updateSectionsPn(reordered, user?.id)
+    await updateSectionsPn(reordered)
     loadSections()
   }
 
@@ -511,7 +506,7 @@ export default function WordsPage() {
       const text = await file.text()
 
       // 1. Парсимо файл: отримуємо секції → теми → слова
-      const parsed = await importCSV(text, user?.id)
+      const parsed = await importCSV(text)
 
       // 2. Загальна кількість слів
       const totalWords = parsed.reduce((n, s) => n + s.topics.reduce((m, t) => m + t.words.length, 0), 0)
@@ -527,7 +522,7 @@ export default function WordsPage() {
             const batchWords = topic.words.slice(i, i + BATCH_SIZE)
             const batchSection = [{ ...section, topics: [{ ...topic, words: batchWords }] }]
 
-            const result = await importBatch(batchSection, user?.id)
+            const result = await importBatch(batchSection)
             importedTotal += result.importedWordsCount
             skippedTotal += result.skippedWordsCount
             wordCount += batchWords.length
@@ -548,7 +543,7 @@ export default function WordsPage() {
     event.target.value = null
   }
 
-  const startTranslation = async (wordsToTranslate) => {
+  const startTranslation = async (wordsToTranslate, reversTranslate) => {
     if (wordsToTranslate.length === 0) {
       setTranslate(false)
       return
@@ -589,7 +584,7 @@ export default function WordsPage() {
     loadWords?.()
   }
 
-  // Одна універсальна функція для перекладу
+  // Одна універсальна функція для перекладу: спершу діалог вибору напрямку
   const translateWords = async (words) => {
     // Якщо натиснули "Зупинити переклад"
     if (words === "stop") {
@@ -598,8 +593,7 @@ export default function WordsPage() {
       return
     }
 
-    // Перевірка, що words — масив
-    if (!Array.isArray(words)) {
+    if (!Array.isArray(words) || words.length === 0) {
       setTranslate(false)
       alert("⚠️ Не вибрано жодного слова.")
       return
@@ -607,53 +601,43 @@ export default function WordsPage() {
 
     stopRequested.current = false
     translatedCountRef.current = 0
-
-    if (words.length === 0) {
-      setTranslate(false)
-      alert("⚠️ Не вибрано жодного слова.")
-      return
-    }
-
-    const untranslatedWords = words.filter((w) => (reversTranslate ? !w.word?.trim() : !w.translation?.trim()))
-
-    if (untranslatedWords.length === 0) {
-      setDialogConfig({
-        type: "translate",
-        title: "Усі слова вже перекладено",
-        message: "Усі вибрані слова вже мають переклад. Перекласти ще раз?",
-        buttons: [{ label: "Перекласти всі" }, { label: "Відмінити" }],
-        allWords: words,
-        untranslatedWords: [],
-      })
-      setDialogOpen(true)
-      setTranslate(false)
-      return
-    }
-
-    if (untranslatedWords.length < words.length) {
-      setDialogConfig({
-        type: "translate",
-        title: "Що перекладати?",
-        message: "Деякі слова вже перекладено. Оберіть дію:",
-        buttons: [{ label: "Перекласти всі" }, { label: "Лише неперекладені" }, { label: "Відмінити" }],
-        allWords: words,
-        untranslatedWords,
-      })
-      setDialogOpen(true)
-      setTranslate(false)
-      return
-    }
-
-    setTranslate(true)
-    startTranslation(untranslatedWords)
+    setReversTranslate(false) // щоразу за замовчуванням word → translate
+    setPendingWords(words)
+    openTranslateDialog(words, false)
   }
 
+  // Будує діалог за поточним напрямком (перебудовується при зміні перемикача)
+  const openTranslateDialog = (words, revers) => {
+    const untranslatedWords = words.filter((w) => (revers ? !w.word?.trim() : !w.translation?.trim()))
+    let title, message, buttons
+    if (untranslatedWords.length === 0) {
+      title = "Усі слова вже перекладено"
+      message = "Усі вибрані слова вже мають переклад. Перекласти вибрані ще раз?"
+      buttons = [{ label: "Перекласти вибрані ще раз" }, { label: "Відмінити" }]
+    } else if (untranslatedWords.length < words.length) {
+      title = "Що перекладати?"
+      message = "Деякі слова вже перекладено. Оберіть дію:"
+      buttons = [{ label: "Усі вибрані (перезаписати)" }, { label: "Лише неперекладені" }, { label: "Відмінити" }]
+    } else {
+      title = "Перекласти вибрані слова?"
+      message = `Будуть перекладені ${words.length} слів.`
+      buttons = [{ label: "Перекласти" }, { label: "Відмінити" }]
+    }
+    setDialogConfig({
+      type: "translate",
+      title,
+      message,
+      buttons,
+      allWords: words,
+      untranslatedWords,
+      revers,
+    })
+    setDialogOpen(true)
+  }
   //   -------------------------------------------
 
   // Кнопка завантаження тем в застосунок
   const handleThemeDownload = async (selectedWords) => {
-    // alert("window.ReactNativeWebView = " + (window.ReactNativeWebView ? "YES" : "NO"))//Для перевірки
-    //   alert("isFromApp=" + isFromApp + " window.ReactNativeWebView=" + !!window.ReactNativeWebView)
     if (!selectedWords || !selectedWords.length) {
       setMessage("Нічого не вибрано (потрібно відмітити слова).")
       return
@@ -727,7 +711,7 @@ export default function WordsPage() {
     }
 
     // Визначаємо, які слова належать користувачу
-    const ownWords = selectedWords.filter((w) => user.role === "admin" || w.user_id === user.id)
+    const ownWords = selectedWords.filter((w) => isOwn(user, w))
     const ownIds = ownWords.map((w) => w.id)
     const othersCount = selectedWords.length - ownWords.length
     if (ownIds.length === 0) {
@@ -743,11 +727,9 @@ export default function WordsPage() {
       if (!confirmed) return
     }
 
-    // console.log("words/deleteSelected2")
     try {
-      await deleteWords(ownIds, user?.id, user?.role)
+      await deleteWords(ownIds)
       setMessage(`🗑️ Видалено ${ownIds.length} слів`)
-      //   clearSelection()
       setActionsOk(true)
       loadWords()
     } catch (err) {
@@ -759,32 +741,23 @@ export default function WordsPage() {
   const handleDialogResult = (index) => {
     setDialogOpen(false)
     if (dialogConfig.type === "translate") {
-      if (dialogConfig.untranslatedWords.length === 0) {
-        // Всі слова вже перекладено
-        if (index === 0) {
-          setTranslate(true)
-          stopRequested.current = false
-          startTranslation(dialogConfig.allWords)
-        } else {
-          // index === 1 — Відмінити
-          setTranslate(false)
-          stopRequested.current = true
-        }
+      const { allWords, untranslatedWords, revers } = dialogConfig
+      const run = (list) => {
+        setTranslate(true)
+        stopRequested.current = false
+        startTranslation(list, revers)
+      }
+      const last = dialogConfig.buttons.length - 1
+      if (index === last) {
+        // Відмінити
+        setTranslate(false)
+        stopRequested.current = true
+      } else if (untranslatedWords.length === 0 || untranslatedWords.length === allWords.length) {
+        run(untranslatedWords.length === 0 ? allWords : untranslatedWords)
+      } else if (index === 0) {
+        run(allWords)
       } else {
-        // Є неперекладені
-        if (index === 0) {
-          setTranslate(true)
-          stopRequested.current = false
-          startTranslation(dialogConfig.allWords)
-        } else if (index === 1) {
-          setTranslate(true)
-          stopRequested.current = false
-          startTranslation(dialogConfig.untranslatedWords)
-        } else {
-          // index === 2 — Відмінити
-          setTranslate(false)
-          stopRequested.current = true
-        }
+        run(untranslatedWords)
       }
     } else if (dialogConfig.type === "delete") {
       if (index === 0) {
@@ -805,7 +778,6 @@ export default function WordsPage() {
   }
   return (
     <main className="p-1 max-w-7xl mx-auto">
-      {/* {topics.length > 0 && sections.length > 0 && ( */}
       <TableView
         data={words}
         dataLevel1={topics}
@@ -836,8 +808,6 @@ export default function WordsPage() {
         onSavePn={handleSavePn} // Перерахунок pn після переміщення рядків
         onPlay={(ws) => (ws.length ? setPlayList(ws) : setMessage("Нічого не вибрано"))}
         translate={translate} //Чи перекладено для зміни кнопки
-        reversTranslate={reversTranslate}
-        onReversTranslate={() => setReversTranslate((prev) => !prev)}
         level0Head="Слова"
         level1Head="Тема"
         level2Head="Група"
@@ -855,7 +825,6 @@ export default function WordsPage() {
           onClose={() => setPlayList(null)}
         />
       )}
-      {/* )} */}
       <input type="file" id="csvInput" accept=".csv,text/csv" style={{ display: "none" }} onChange={handleFileUpload} />
       <Modal open={!!modal} onClose={closeModal}>
         <h2 className="text-lg font-semibold mb-4">{modal?.type === "edit" ? "Редагувати слово" : "Додати слово"}</h2>
@@ -874,7 +843,7 @@ export default function WordsPage() {
               />
             </div>
           )}
-          <ExpandableField id="word" label="Слово" value={word} onChange={setWord} placeholder="Слово" required />
+          <ExpandableField id="word" label="Слово" value={word} onChange={setWord} placeholder="Слово" />
           {/* Group Key — автозаповнення якщо порожньо */}
           <div>
             <label htmlFor="group_key" className="block font-medium mb-1">
@@ -995,7 +964,7 @@ export default function WordsPage() {
             <label className="block font-medium mb-1">Посилання (lnk)</label>
             <input
               type="text"
-              placeholder="other"
+              placeholder="Необов'язково"
               value={sectionLnk}
               onChange={(e) => setSectionLnk(e.target.value)}
               className="border p-2 rounded w-full"
@@ -1044,16 +1013,16 @@ export default function WordsPage() {
             </select>
           </div>
           <div>
-            <label className="block font-medium mb-1">Посилання (link)</label>
+            <label className="block font-medium mb-1">Посилання (lnk)</label>
             <input
               type="text"
-              placeholder="other"
-              value={topicImg}
-              onChange={(e) => setTopicImg(e.target.value)}
+              placeholder="Необов'язково"
+              value={topicLnk}
+              onChange={(e) => setTopicLnk(e.target.value)}
               className="border p-2 rounded w-full"
             />
           </div>
-
+          {message && <p className="text-sm text-red-600">{message}</p>}
           <div className="flex gap-4 mt-2">
             <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">
               {topicModal === "edit" ? "Зберегти" : "Додати"}
@@ -1069,6 +1038,19 @@ export default function WordsPage() {
         title={dialogConfig.title}
         message={dialogConfig.message}
         buttons={dialogConfig.buttons}
+        toggle={
+          dialogConfig.type === "translate"
+            ? {
+                label: "Напрямок перекладу (лише цей раз)",
+                options: [
+                  { value: false, label: "word → translate" },
+                  { value: true, label: "translate → word" },
+                ],
+                value: !!dialogConfig.revers,
+                onChange: (v) => openTranslateDialog(pendingWords || dialogConfig.allWords, v),
+              }
+            : undefined
+        }
         onResult={handleDialogResult}
         onClose={() => setDialogOpen(false)}
       />
@@ -1076,7 +1058,6 @@ export default function WordsPage() {
         open={importTextOpen}
         onClose={() => setImportTextOpen(false)}
         sections={sections}
-        userId={user?.id}
         onSuccess={() => {
           loadWords()
           loadTopics()

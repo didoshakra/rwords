@@ -1,0 +1,17 @@
+html[data-theme="tSlateTeal"] {
+   /* Основна палітра Slate & Tealt /SlateTeal*/
+  --color-pCol0: #F8FAFC; /* Фон сторінки */
+  --color-pCol1: #FFFFFF; /* Основна поверхня */
+  --color-pCol2: #F1F5F9; /* Фон секції */
+  --color-pCol3: #E2E8F0; /* Межі */
+  --color-pCol4: #CBD5E1; /* Виразні межі */
+  --color-pCol5: #94A3B8; /* Неактивні елементи */
+  --color-pCol6: #64748B; /* Другорядний текст */
+  --color-pCol7: #475569; /* Основний текст */
+  --color-pCol8: #334155; /* Заголовки */
+  --color-pCol9: #1E293B; /* Темний текст */
+  --color-pCol10: #0F766E; /* Бірюзовий акцент */
+  --color-pCol11: #CCFBF1; /* Активний фон */
+  --color-pCol12: #DC2626; /* Помилки */
+
+}

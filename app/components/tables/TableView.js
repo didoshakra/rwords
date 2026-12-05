@@ -365,8 +365,6 @@ export default function TableView({
   onClickCsv,
   translate,
   onTranslate,
-  reversTranslate,
-  onReversTranslate,
   onThemeDownload,
   onExport,
   onPlay,
@@ -962,14 +960,6 @@ export default function TableView({
                 <Languages size={16} /> Перекласти всі
               </>
             )}
-          </button>
-        )}
-
-        {onReversTranslate && (
-          <button onClick={onReversTranslate} className={primaryButton}>
-            <>
-              <RefreshCw size={16} /> {reversTranslate ? "translate → word" : "word → translate"}
-            </>
           </button>
         )}
       </div>

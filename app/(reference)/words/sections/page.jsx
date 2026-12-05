@@ -34,7 +34,7 @@ export default function SectionsPage() {
   const [message, setMessage] = useState("")
   const [modal, setModal] = useState(null) // null | 'add' | { type: 'edit', section }
   const [name, setName] = useState("")
-  const [pn, setPn] = useState(0)
+//   const [pn, setPn] = useState(0)
   const [isPending, startTransition] = useTransition()
   const [actionsOk, setActionsOk] = useState(false) //Для успішноговиконання акцій(delete)
 
@@ -50,14 +50,14 @@ export default function SectionsPage() {
 
   const openAddModal = () => {
     setName("")
-    setPn(0)
+    // setPn(0)
     setModal("add")
     setMessage("")
   }
 
   const openEditModal = (section) => {
     setName(section.name)
-    setPn(section.pn)
+    // setPn(section.pn)
     setModal({ type: "edit", section })
     setMessage("")
   }
@@ -65,7 +65,7 @@ export default function SectionsPage() {
   const closeModal = () => {
     setModal(null)
     setName("")
-    setPn(0)
+    // setPn(0)
     setMessage("")
   }
 
@@ -76,10 +76,10 @@ export default function SectionsPage() {
       try {
         if (!user) throw new Error("Потрібна авторизація")
         if (modal?.type === "edit") {
-          await updateSection(modal.section.id, { name, pn })
+          await updateSection(modal.section.id, { name })
           setMessage("Секцію оновлено")
         } else {
-          await createSection({ name, pn })
+          await createSection({ name })
           setMessage("Секцію додано")
         }
         closeModal()
@@ -163,13 +163,14 @@ export default function SectionsPage() {
             className="border p-2 rounded"
           />
 
-          <input
+          {/* <input
             type="number"
             placeholder="Порядок"
             value={pn}
             onChange={(e) => setPn(Number(e.target.value))}
             className="border p-2 rounded"
-          />
+          /> */}
+          {message && <p className="text-sm text-red-600">{message}</p>}
           <div className="flex gap-4 mt-2">
             <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">
               {modal?.type === "edit" ? "Оновити" : "Додати"}

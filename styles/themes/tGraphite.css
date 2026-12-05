@@ -1,0 +1,16 @@
+html[data-theme="tGraphite"] {
+  /* Graphite — Modern Neutral */
+  --color-pCol0: #f5f6f7;
+  --color-pCol1: #e5e7eb;
+  --color-pCol2: #d1d5db;
+  --color-pCol3: #b0b7c1;
+  --color-pCol4: #8993a0;
+  --color-pCol5: #687381;
+  --color-pCol6: #515c69;
+  --color-pCol7: #3d4652;
+  --color-pCol8: #2c3440;
+  --color-pCol9: #1c232d;
+  --color-pCol10: #2563eb; /* blue-600 */
+  --color-pCol11: #0d9488; /* teal-600 */
+  --color-pCol12: #dbeafe; /* blue-100 */
+}

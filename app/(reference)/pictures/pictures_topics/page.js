@@ -80,7 +80,7 @@ export default function TopicsPage() {
   const loadSections = () => {
     getSections()
       .then(setPicturesSections)
-      .catch(() => setSections([]))
+      .catch(() => setPicturesSections([]))
   }
 
   const openAddModal = () => {

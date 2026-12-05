@@ -63,7 +63,7 @@ export default function TopicsPage() {
   const [name, setName] = useState("")
   const [link, setLink] = useState("")
   const [section_id, setSectionId] = useState("")
-  const [pn, setPn] = useState("")
+//   const [pn, setPn] = useState("")
   const [message, setMessage] = useState("")
   const [isPending, startTransition] = useTransition()
   const [actionsOk, setActionsOk] = useState(false) //Для успішноговиконання акцій(delete)
@@ -91,7 +91,7 @@ export default function TopicsPage() {
     setId(null)
     setName("")
     setLink("")
-    setPn("")
+    // setPn("")
     setSectionId("")
     setModal({ type: "add" })
     setMessage("")
@@ -100,7 +100,7 @@ export default function TopicsPage() {
   const openEditModal = (t) => {
     setId(t.id)
     setName(t.name)
-    setPn(t.pn)
+    // setPn(t.pn)
     setSectionId(t.section_id.toString())
     setModal({ type: "edit", topic: t })
     setMessage("")
@@ -111,7 +111,7 @@ export default function TopicsPage() {
     setId(null)
     setName("")
     setLink("")
-    setPn("")
+    // setPn("")
     setSectionId("")
     setMessage("")
   }
@@ -121,12 +121,12 @@ export default function TopicsPage() {
     if (!user) return setMessage("Потрібна авторизація")
     if (!name.trim()) return setMessage("Введіть назву")
     if (section_id === "") return setMessage("Оберіть секцію")
-    if (pn === "") return setMessage("Введіть порядок")
+    // if (pn === "") return setMessage("Введіть порядок")
 
     const data = {
       name: name.trim(),
       link: link.trim(),
-      pn: Number(pn),
+    //   pn: Number(pn),
       section_id: Number(section_id),
     }
 
@@ -302,7 +302,7 @@ export default function TopicsPage() {
             <label htmlFor="pn" className="block font-medium mb-1">
               Порядок (PN)
             </label>
-            <input
+            {/* <input
               id="pn"
               type="number"
               placeholder="Порядок"
@@ -310,7 +310,7 @@ export default function TopicsPage() {
               onChange={(e) => setPn(e.target.value)}
               className="border p-2 rounded"
               required
-            />
+            /> */}
           </div>
           <div>
             <label htmlFor="section_id" className="block font-medium mb-1">
@@ -331,6 +331,7 @@ export default function TopicsPage() {
               ))}
             </select>
           </div>
+          {message && <p className="text-sm text-red-600">{message}</p>}
           <div className="flex gap-4 mt-2">
             <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">
               {modal?.type === "edit" ? "Оновити" : "Додати"}

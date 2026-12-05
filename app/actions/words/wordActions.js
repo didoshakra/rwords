@@ -23,6 +23,10 @@ export async function createWord(form) {
 
   const { word, translation = "", topic_id = 1, know = false, img = "", group_key = "", type = "word" } = form
 
+  if (!String(word || "").trim() && !String(translation || "").trim()) {
+    throw new Error("Потрібне слово або переклад")
+  }
+
   const maxPnRes = await sql`
     SELECT MAX(pn) AS maxpn FROM words WHERE topic_id = ${topic_id}
   `
@@ -45,6 +49,10 @@ export async function updateWord(id, form) {
   if (!canEdit(user, existing.user_id)) throw new Error("Недостатньо прав для редагування")
 
   const { word: w, translation = "", topic_id, know = false, img = "", group_key = "", type = "word" } = form
+
+  if (!String(w || "").trim() && !String(translation || "").trim()) {
+    throw new Error("Потрібне слово або переклад")
+  }
 
   // Якщо тема змінилась — беремо новий pn
   let pn = null
@@ -234,13 +242,20 @@ export async function getOrCreateInboxTopic(textTitle) {
   return core.getOrCreateInboxTopic(Number(user.id), user.name, textTitle)
 }
 
-export async function addWordFromReader(foreignText, nativeTranslation, topicId, force = false, forcedType = null) {
+export async function addWordFromReader(
+  selectedText,
+  otherText,
+  topicId,
+  force = false,
+  forcedType = null,
+  column = "translation",
+) {
   const user = await requireUser()
-  return core.addWordFromReader(foreignText, nativeTranslation, topicId, Number(user.id), force, forcedType)
+  return core.addWordFromReader(selectedText, otherText, topicId, Number(user.id), force, forcedType, column)
 }
 
-export async function getUserWordsSet() {
+export async function getUserWordsSet(column = "translation") {
   const user = await requireUser().catch(() => null)
   if (!user) return []
-  return core.getUserWordsSet(Number(user.id))
+  return core.getUserWordsSet(Number(user.id), column)
 }

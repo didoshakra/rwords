@@ -1,0 +1,16 @@
+html[data-theme="tNavy"] {
+  /* Navy — Professional Blue */
+  --color-pCol0: #f0f4f9;
+  --color-pCol1: #dce5f0;
+  --color-pCol2: #bdcddd;
+  --color-pCol3: #91abc5;
+  --color-pCol4: #6686a7;
+  --color-pCol5: #456789;
+  --color-pCol6: #345574; 
+  --color-pCol7: #294563;
+  --color-pCol8: #203750;
+  --color-pCol9: #172b40;
+  --color-pCol10: #0d9488; /* teal-600 */
+  --color-pCol11: #d97706; /* amber-600 */
+  --color-pCol12: #ccfbf1; /* teal-100 */
+}

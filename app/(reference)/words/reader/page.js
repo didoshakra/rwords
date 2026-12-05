@@ -3,12 +3,7 @@
 
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, Fragment } from "react"
 import { useSession } from "next-auth/react"
-import {
-  translateText,
-  addWordFromReader,
-  getOrCreateInboxTopic,
-  getUserWordsSet,
-} from "@/app/actions/words/wordActions"
+import { addWordFromReader, getOrCreateInboxTopic, getUserWordsSet } from "@/app/actions/words/wordActions"
 import { splitSentences } from "@/lib/splitSentences"
 import { useWordPlayer, DEFAULT_PLAYER_SETTINGS } from "@/app/hooks/useWordPlayer"
 import PlayerSettingsPanel, {
@@ -17,6 +12,52 @@ import PlayerSettingsPanel, {
   saveSettings,
 } from "@/app/components/study/PlayerSettingsPanel"
 import { CtrlButton } from "@/app/components/study/StudyPlayer"
+
+// Переклад через відкритий маршрут (lib/wordsCore не можна імпортувати в клієнтський код: він тягне postgres)
+async function translateViaApi(text, from, to) {
+  const res = await fetch("/api/translator/translate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, from, to }),
+  })
+  if (!res.ok) throw new Error("Не вдалося перекласти")
+  const data = await res.json()
+  return data?.translation ?? ""
+}
+
+// Мова тексту читання: "en" = іноземний (виділене → «Переклад», переклад uk → «Слово»),
+// "ua" = рідна (виділене → «Слово», переклад en → «Переклад»)
+const LANGS = {
+  en: {
+    column: "translation",
+    from: "en",
+    to: "uk",
+    hint: "Виділене піде в «Переклад», український переклад у «Слово»",
+  },
+  ua: { column: "word", from: "uk", to: "en", hint: "Виділене піде в «Слово», англійський переклад у «Переклад»" },
+}
+
+function TextLangSwitch({ value, onChange }) {
+  const btn = (active) =>
+    "px-3 py-1.5 text-sm rounded-lg border transition-colors " +
+    (active
+      ? "bg-amber-400 border-amber-500 text-gray-900 font-semibold"
+      : "border-gray-200 text-gray-500 hover:bg-gray-50")
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-2">
+        <span className="text-sm text-gray-600">Мова тексту:</span>
+        <button type="button" className={btn(value === "en")} onClick={() => onChange("en")}>
+          EN (іноземна)
+        </button>
+        <button type="button" className={btn(value === "ua")} onClick={() => onChange("ua")}>
+          UA (оригінал)
+        </button>
+      </div>
+      <span className="text-xs text-gray-400">{LANGS[value].hint}</span>
+    </div>
+  )
+}
 
 // ─── Попап ──────────────────────────────────────────────────────────────────
 
@@ -31,29 +72,40 @@ function WordPopup({
   onClose,
   onAdded,
   type,
+  lang,
 }) {
   const [translation, setTranslation] = useState("")
   const [loadingTranslation, setLoadingTranslation] = useState(true)
   const [step, setStep] = useState("idle") // idle | needTitle | adding | duplicate | added | error
   const [dupInfo, setDupInfo] = useState("")
   const [localTitle, setLocalTitle] = useState("")
+  const [noTranslate, setNoTranslate] = useState(false) // разовий перемикач
   const [coords, setCoords] = useState({ top: anchor.top + 10, left: anchor.left })
   const popupRef = useRef(null)
   const textareaRef = useRef(null)
 
+  const L = LANGS[lang]
   const POPUP_WIDTH = 700
   const MAX_TEXTAREA_HEIGHT = 160
 
-  // Переклад при відкритті
+  // Переклад при відкритті (напрям залежить від мови тексту)
   useEffect(() => {
-    setLoadingTranslation(true)
+    let cancelled = false
     setStep("idle")
     setTranslation("")
-    translateText(selectedText, "en", "uk")
-      .then((t) => setTranslation(t))
-      .catch(() => setTranslation(""))
-      .finally(() => setLoadingTranslation(false))
-  }, [selectedText])
+    if (noTranslate) {
+      setLoadingTranslation(false)
+      return
+    }
+    setLoadingTranslation(true)
+    translateViaApi(selectedText, L.from, L.to)
+      .then((t) => !cancelled && setTranslation(t))
+      .catch(() => !cancelled && setTranslation(""))
+      .finally(() => !cancelled && setLoadingTranslation(false))
+    return () => {
+      cancelled = true
+    }
+  }, [selectedText, noTranslate, L.from, L.to])
 
   // Закриття по кліку поза попапом
   useEffect(() => {
@@ -84,7 +136,7 @@ function WordPopup({
     const top =
       anchor.top + 10 + popupHeight > window.innerHeight ? Math.max(anchor.top - popupHeight - 10, 8) : anchor.top + 10
     setCoords({ top, left })
-  }, [translation, loadingTranslation, step, dupInfo, anchor])
+  }, [translation, loadingTranslation, step, dupInfo, anchor, noTranslate])
 
   const handleAdd = async (force = false) => {
     if (!userId) return
@@ -100,7 +152,14 @@ function WordPopup({
         const result = await onEnsureTopic(title)
         activeTopicId = result.topicId
       }
-      const result = await addWordFromReader(selectedText, translation, activeTopicId, userId, force, type)
+      const result = await addWordFromReader(
+        selectedText,
+        noTranslate ? "" : translation,
+        activeTopicId,
+        force,
+        type,
+        L.column,
+      )
       if (result.status === "duplicate") {
         setStep("duplicate")
         setDupInfo(result.existingIn)
@@ -135,20 +194,40 @@ function WordPopup({
         ×
       </button>
 
+      {/* Куди піде виділене + разовий перемикач */}
+      <div className="flex flex-wrap items-center gap-2 pr-6">
+        <span className="text-xs text-gray-500 flex-1 min-w-[240px]">
+          Мова тексту: <b>{lang === "en" ? "EN" : "UA"}</b>. {L.hint}
+        </span>
+        <button
+          type="button"
+          onClick={() => setNoTranslate((v) => !v)}
+          className={
+            "text-xs rounded-lg px-2 py-1.5 border transition-colors " +
+            (noTranslate
+              ? "bg-amber-400 border-amber-500 text-gray-900 font-semibold"
+              : "border-gray-200 text-gray-500 hover:bg-gray-50")
+          }
+        >
+          {noTranslate ? "✓ Без перекладу" : "Без перекладу"}
+        </button>
+      </div>
+
       {/* Переклад */}
-      {loadingTranslation ? (
-        <div className="text-sm text-gray-400 animate-pulse py-1 pr-5">Перекладаємо...</div>
-      ) : (
-        <textarea
-          ref={textareaRef}
-          style={{ maxHeight: MAX_TEXTAREA_HEIGHT, overflowY: "auto" }}
-          className="border border-gray-200 rounded-lg px-2 py-1.5 text-sm w-full resize-none focus:outline-none focus:ring-2 focus:ring-blue-200 pr-5"
-          value={translation}
-          onChange={(e) => setTranslation(e.target.value)}
-          placeholder="Переклад"
-          rows={1}
-        />
-      )}
+      {!noTranslate &&
+        (loadingTranslation ? (
+          <div className="text-sm text-gray-400 animate-pulse py-1 pr-5">Перекладаємо...</div>
+        ) : (
+          <textarea
+            ref={textareaRef}
+            style={{ maxHeight: MAX_TEXTAREA_HEIGHT, overflowY: "auto" }}
+            className="border border-gray-200 rounded-lg px-2 py-1.5 text-sm w-full resize-none focus:outline-none focus:ring-2 focus:ring-blue-200 pr-5"
+            value={translation}
+            onChange={(e) => setTranslation(e.target.value)}
+            placeholder={lang === "en" ? "Переклад (українською)" : "Переклад (англійською)"}
+            rows={1}
+          />
+        ))}
 
       {/* Вже є у словнику */}
       {knownWords.has(selectedText.toLowerCase()) && step === "idle" && (
@@ -230,7 +309,11 @@ function WordPopup({
 
 // ─── Підсвічування тексту ───────────────────────────────────────────────────
 
-const cleanWord = (s) => s.replace(/[^a-zA-ZÀ-öø-ÿА-яҐєіїЄІЇ]/g, "").toLowerCase()
+const cleanWord = (s) => s.replace(/[^a-zA-ZÀ-öø-ÿА-яҐґєіїЄІЇ]/g, "").toLowerCase()
+
+// Яскраві стилі: слово у словнику (зелене тло), додано зараз (блакитне тло з підкресленням)
+const KNOWN_CLS = "bg-emerald-200 text-emerald-900 font-semibold rounded px-0.5"
+const ADDED_CLS = "bg-sky-300 text-sky-950 font-semibold underline decoration-2 underline-offset-2 rounded px-0.5"
 
 function renderHighlightedText(text, knownWords, addedInSession) {
   const tokens = text.split(/(\s+)/)
@@ -239,14 +322,14 @@ function renderHighlightedText(text, knownWords, addedInSession) {
     if (!clean) return <span key={i}>{token}</span>
     if (addedInSession.has(clean)) {
       return (
-        <span key={i} className="text-blue-600 underline decoration-dotted underline-offset-4">
+        <span key={i} className={ADDED_CLS}>
           {token}
         </span>
       )
     }
     if (knownWords.has(clean)) {
       return (
-        <span key={i} className="text-emerald-700 font-medium">
+        <span key={i} className={KNOWN_CLS}>
           {token}
         </span>
       )
@@ -264,6 +347,7 @@ export default function ReaderPage() {
   const [textTitle, setTextTitle] = useState("")
   const [text, setText] = useState("")
   const [readMode, setReadMode] = useState(false)
+  const [textLang, setTextLang] = useState("en") // разовий перемикач: мова тексту читання
 
   const [topicId, setTopicId] = useState(null)
   const [topicName, setTopicName] = useState("")
@@ -296,18 +380,35 @@ export default function ReaderPage() {
   // Речення з пробілами (для екрана) і чистий текст (для озвучки)
   const sents = useMemo(() => (readMode ? splitSentences(text, { keepWhitespace: true }) : []), [readMode, text])
   const spoken = useMemo(() => sents.map((s) => s.replace(/\s+/g, " ").trim()), [sents])
-  // Англійський текст у translation, український переклад у word (як у решті застосунку).
+  // Колонка «word» озвучується мовою uk, «translation» мовою en (налаштування плеєра).
+  // EN-текст: у translation, переклад у word. UA-текст: у word, переклад у translation.
   // Об'єкти навмисно змінюємо на місці, коли приходить переклад: хук читає їх у момент відтворення.
   const words = useMemo(
-    () => spoken.map((t, i) => ({ id: i, word: "", translation: t, topic_id: 1, type: "sentence" })),
-    [spoken],
+    () =>
+      spoken.map((t, i) =>
+        textLang === "en"
+          ? { id: i, word: "", translation: t, topic_id: 1, type: "sentence" }
+          : { id: i, word: t, translation: "", topic_id: 1, type: "sentence" },
+      ),
+    [spoken, textLang],
   )
   const plainWords = useMemo(
-    () => spoken.map((t, i) => ({ id: i, word: "", translation: t, topic_id: 1, type: "sentence" })),
-    [spoken],
+    () =>
+      spoken.map((t, i) =>
+        textLang === "en"
+          ? { id: i, word: "", translation: t, topic_id: 1, type: "sentence" }
+          : { id: i, word: t, translation: "", topic_id: 1, type: "sentence" },
+      ),
+    [spoken, textLang],
   )
 
-  const hookCfg = { ...cfg, reverseOrder: textFirst, repeatTranslation: false, repeatVoice: "" }
+  // reverseOrder: true = спочатку translation. Для EN текст у translation, для UA у word.
+  const hookCfg = {
+    ...cfg,
+    reverseOrder: textLang === "en" ? textFirst : !textFirst,
+    repeatTranslation: false,
+    repeatVoice: "",
+  }
   const p = useWordPlayer(cfg.speakTranslation ? words : plainWords, hookCfg)
   const c = p.commands
 
@@ -321,15 +422,17 @@ export default function ReaderPage() {
         if (w.fetched || pendingRef.current.has(w)) continue
         pendingRef.current.add(w)
         try {
-          w.word = await translateText(w.translation, "en", "uk")
+          if (textLang === "en") w.word = await translateViaApi(w.translation, "en", "uk")
+          else w.translation = await translateViaApi(w.word, "uk", "en")
         } catch {
-          w.word = ""
+          if (textLang === "en") w.word = ""
+          else w.translation = ""
         }
         w.fetched = true
         pendingRef.current.delete(w)
       }
     },
-    [words],
+    [words, textLang],
   )
 
   useEffect(() => {
@@ -400,6 +503,16 @@ export default function ReaderPage() {
     if (wasRunningRef.current) setKick(true)
   }
 
+  // Зміна мови тексту: зупиняємо озвучку, переклади для озвучки завантажаться заново
+  const changeTextLang = (l) => {
+    if (l === textLang) return
+    c.pause()
+    setStarted(false)
+    setPopup(null)
+    setAddedInSession(new Set())
+    setTextLang(l)
+  }
+
   // Додати поточне речення в словник одним кліком (тип sentence)
   const handleAddSentence = () => {
     if (!started || !spoken[p.index]) return
@@ -438,11 +551,13 @@ export default function ReaderPage() {
     return () => window.removeEventListener("keydown", onKey)
   }, [readMode])
 
-  // ── Слова юзера для підсвічування ─────────────────────────────
+  // ── Слова юзера для підсвічування (колонка залежить від мови тексту) ──
   useEffect(() => {
     if (!user?.id) return
-    getUserWordsSet(user.id).then((ws) => setKnownWords(new Set(ws)))
-  }, [user])
+    getUserWordsSet(LANGS[textLang].column)
+      .then((ws) => setKnownWords(new Set(ws)))
+      .catch(() => {})
+  }, [user, textLang])
 
   // Тема НЕ створюється тут, лише при першому додаванні слова
   const handleStartReading = () => {
@@ -458,16 +573,13 @@ export default function ReaderPage() {
     setPopup(null)
   }
 
-  const ensureTopic = useCallback(
-    async (title) => {
-      const result = await getOrCreateInboxTopic(user.id, user.name, title)
-      setTopicId(result.topicId)
-      setTopicName(result.topicName)
-      setSectionName(result.sectionName)
-      return result
-    },
-    [user],
-  )
+  const ensureTopic = useCallback(async (title) => {
+    const result = await getOrCreateInboxTopic(title)
+    setTopicId(result.topicId)
+    setTopicName(result.topicName)
+    setSectionName(result.sectionName)
+    return result
+  }, [])
 
   // mouseup: попап після виділення слова чи фрази
   useEffect(() => {
@@ -496,14 +608,14 @@ export default function ReaderPage() {
     return () => document.removeEventListener("mouseup", handleMouseUp)
   }, [readMode])
 
-   const handleAdded = useCallback((word) => {
-     setAddedCount((n) => n + 1)
-     const lower = word.trim().toLowerCase()
-     // Підсвітка по словах лише для одного слова; фрази й речення не підсвічуємо
-     const extra = /\s/.test(lower) ? [] : [cleanWord(lower)].filter(Boolean)
-     setKnownWords((prev) => new Set([...prev, lower, ...extra]))
-     setAddedInSession((prev) => new Set([...prev, ...extra]))
-   }, [])
+  const handleAdded = useCallback((word) => {
+    setAddedCount((n) => n + 1)
+    const lower = word.trim().toLowerCase()
+    // Підсвітка по словах лише для одного слова; фрази й речення не підсвічуємо
+    const extra = /\s/.test(lower) ? [] : [cleanWord(lower)].filter(Boolean)
+    setKnownWords((prev) => new Set([...prev, lower, ...extra]))
+    setAddedInSession((prev) => new Set([...prev, ...extra]))
+  }, [])
 
   const handleClosePopup = useCallback(() => {
     setPopup(null)
@@ -544,6 +656,7 @@ export default function ReaderPage() {
       {/* Режим вводу */}
       {!readMode && (
         <div className="flex flex-col gap-4">
+          <TextLangSwitch value={textLang} onChange={changeTextLang} />
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Назва тексту{" "}
@@ -581,7 +694,10 @@ export default function ReaderPage() {
       {/* Режим читання */}
       {readMode && (
         <>
-          <div className="flex items-center gap-4 mb-4 text-xs text-gray-400 flex-wrap">
+          <div className="mb-3">
+            <TextLangSwitch value={textLang} onChange={changeTextLang} />
+          </div>
+          <div className="flex items-center gap-4 mb-4 text-xs text-gray-500 flex-wrap">
             {sectionName && topicName && (
               <span className="text-gray-500">
                 📥 <span className="font-medium text-gray-700">{sectionName}</span> →{" "}
@@ -590,10 +706,10 @@ export default function ReaderPage() {
             )}
 
             <span className="flex items-center gap-1.5">
-              <span className="text-emerald-700 font-medium">слово</span> у словнику
+              <span className={KNOWN_CLS}>слово</span> у словнику
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="text-blue-600 underline decoration-dotted underline-offset-4">слово</span> додано зараз
+              <span className={ADDED_CLS}>слово</span> додано зараз
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-sm bg-amber-200 inline-block" />
@@ -734,6 +850,7 @@ export default function ReaderPage() {
           selectedText={popup.text}
           anchor={popup.anchor}
           type={popup.type}
+          lang={textLang}
           topicId={topicId}
           pageTitle={textTitle}
           onEnsureTopic={ensureTopic}

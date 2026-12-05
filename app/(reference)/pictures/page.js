@@ -198,7 +198,7 @@ export default function PicturesPage() {
   const loadSections = () => {
     getSections()
       .then(setSections)
-      .catch(() => setSections([]))
+      .catch(() => setPicturesSections([]))
   }
 
   const getHeightSuggestions = (w) => {
