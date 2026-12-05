@@ -46,7 +46,7 @@ module.exports = {
         // Повідомлення
         infoMsg: "#4f46e5",
         infoMsgD: "#8c92f8",
-        errorMsg: "var(--color-pCol12)",
+        errorMsg: "#dc2626",
         errorMsgD: "#dc2626",
 
         eclipseBg: "rgba(36, 12, 12, 0.3)",
@@ -117,18 +117,20 @@ module.exports = {
         h3On: "var(--color-pCol9)",
         h3OnD: "var(--color-pCol1)",
 
-        // Нижні кнопки
+        // Buttons
         btBg: "var(--color-pCol5)",
         btBgD: "var(--color-pCol5)",
-        btBgHov: "var(--color-pCol4)",
+        btBgHov: "color-mix(in srgb, var(--color-pCol5) 85%, black)",
+        btBgHovD: "color-mix(in srgb, var(--color-pCol5) 85%, black)",
         btOn: "var(--color-pCol0)",
         btOnD: "var(--color-pCol0)",
 
         bt1Bg: "var(--color-pCol10)",
         bt1BgD: "var(--color-pCol6)",
-        bt1BgHov: "var(--color-pCol4)",
-        bt1On: "var(--color-pCol0)",
-        bt1OnD: "var(--color-pCol0)",
+        bt1BgHov: "color-mix(in srgb, var(--color-pCol10) 85%, black)",
+        bt1BgHovD: "color-mix(in srgb, var(--color-pCol6) 85%, black)",
+        bt1On: "#ffffff",
+        bt1OnD: "#ffffff",
 
         // Випадаюче меню
         drawDropMenuBg: "var(--color-pCol1)",

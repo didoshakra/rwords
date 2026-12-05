@@ -46,7 +46,7 @@ const LandingInfo = () => {
       <div className="mx-auto max-w-6xl">
         {/* Заголовок */}
         <div className="mx-auto mb-12 max-w-2xl text-center">
-          <span className="mb-4 inline-block rounded-full bg-h2On px-4 py-2 text-sm font-semibold text-h1On">
+          <span className="mb-4 inline-block rounded-full bg-hTapeBg px-4 py-2 text-sm font-semibold text-hTapeOn">
             МОЖЛИВОСТІ RWORDS
           </span>
 
@@ -74,14 +74,7 @@ const LandingInfo = () => {
                 "
               >
                 {/* Іконка */}
-                <div
-                  className="
-                    mb-5 flex h-14 w-14 items-center justify-center
-                    rounded-2xl bg-h2On text-h1On
-                    transition-all duration-300
-                    group-hover:bg-btBg1 group-hover:text-btOn
-                  "
-                >
+                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-bt1Bg text-bt1On transition-all duration-300 group-hover:bg-bt1BgHov group-hover:text-bt1On">
                   <Icon size={30} strokeWidth={1.8} />
                 </div>
 

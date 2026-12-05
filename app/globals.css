@@ -28,7 +28,7 @@
   --color-pCol12: #DC2626; /*  акцент */
 
   /* Додаткові семантичні кольори */
-  --rw-page: #F8FAFC;
+  /* --rw-page: #F8FAFC;
   --rw-surface: #FFFFFF;
   --rw-section: #F1F5F9;
   --rw-topic: #F8FAFC;
@@ -38,7 +38,7 @@
   --rw-accent: #0F766E;
   --rw-accent-soft: #CCFBF1;
   --rw-hover: #F1F5F9;
-  --rw-selected: #CCFBF1;
+  --rw-selected: #CCFBF1; */
 }
 
 body {

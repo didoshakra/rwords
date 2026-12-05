@@ -66,6 +66,8 @@ const ThemesMenuDroop = ({
     { title: "tIndigo", name: "Indigo", bg: "#818cf8" },
     { title: "tViolet", name: "Violet", bg: "#a78bfa" },
     { title: "tFuchsia", name: "Fuchsia", bg: "#e879f9" },
+    { title: "tFuchsia", name: "Fuchsia", bg: "#e879f9" },
+    { title: "tZinc", name: "Zinc", bg: "#a1a1aa" },
     // { title: "tGray", name: "Gray", bg: "#d1d5db" },
     // { title: "tSlate", name: "Slate", bg: "#cbd5e1" },
     // { title: "tNeutral", name: "Neutral", bg: "#d4d4d4" },
