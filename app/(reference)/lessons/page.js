@@ -88,7 +88,7 @@ export default function LessonsPage() {
     getTopics()
       .then(setTopics)
       .catch(() => setTopics([]))
-    getSections(user?.id, user?.role)
+    getSections()
       .then(setSections)
       .catch(() => setSections([]))
     getRules()

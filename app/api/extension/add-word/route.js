@@ -1,6 +1,8 @@
+//app / api / extension / add - word / route.js
 import { NextResponse } from "next/server"
 import { getUserFromToken, getBearerToken } from "@/lib/apiToken"
 import { getOrCreateInboxTopic, addWordFromReader } from "@/lib/wordsCore"
+import { allow } from "@/lib/rateLimit"
 
 export async function POST(request) {
   try {
@@ -11,6 +13,9 @@ export async function POST(request) {
       return NextResponse.json({ error: "Невалідний або відсутній токен" }, { status: 401 })
     }
 
+    if (!(await allow("extAdd", auth.userId))) {
+      return NextResponse.json({ error: "Забагато запитів, спробуйте за хвилину" }, { status: 429 })
+    }
     const { word, translation, pageTitle, force } = await request.json()
 
     if (!word || !translation) {

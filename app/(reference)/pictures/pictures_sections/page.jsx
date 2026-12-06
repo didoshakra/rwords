@@ -6,7 +6,6 @@ import {
   getSections,
   createSection,
   updateSection,
-  deleteSection,
   deleteSections,
 } from "@/app/actions/pictures/picturesSectionActions"
 // import { useAuth } from "@/app/context/AuthContext"

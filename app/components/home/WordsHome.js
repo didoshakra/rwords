@@ -2,6 +2,7 @@
 import Link from "next/link"
 import { BookOpen, Headphones, Volume2, Languages } from "lucide-react"
 
+
 const WordsHome = () => {
   return (
     <section className="relative overflow-hidden bg-pBg dark:bg-pBgD">

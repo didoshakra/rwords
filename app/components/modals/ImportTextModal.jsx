@@ -25,7 +25,6 @@ export default function ImportTextModal({ open, onClose, sections = [], onSucces
   const [text, setText] = useState("")
   const [target, setTarget] = useState("word") // разовий перемикач: куди писати текст
   const [split, setSplit] = useState(true) // розбивати на речення чи імпортувати одним записом
-  const [sentences, setSentences] = useState(null)
   const [message, setMessage] = useState("")
   const [isPending, startTransition] = useTransition()
 
@@ -40,39 +39,19 @@ export default function ImportTextModal({ open, onClose, sections = [], onSucces
     return ""
   }
 
-  const handleSplit = () => {
-    setMessage("")
-    const err = validate()
-    if (err) return setMessage(err)
-
-    const result = splitSentences(text, { minLength: 16 })
-    if (!result.length) {
-      setMessage("❌ Не вдалося розбити на речення")
-      return
-    }
-
-    setSentences(result)
-    setMessage(`✅ Розбито на ${result.length} речень`)
-  }
-
-  const handleRemove = (idx) => {
-    setSentences((prev) => prev.filter((_, i) => i !== idx))
-  }
-
-  const toggleSplit = (v) => {
-    setSplit(v)
-    setSentences(null)
-    setMessage("")
-  }
-
   const handleImport = () => {
     const err = validate()
     if (err) return setMessage(err)
-
-    // З розбивкою: речення з перегляду. Без розбивки: увесь текст одним записом.
-    const items = split ? sentences : [text]
-    if (!items?.length) return
     if (!selectedSection) return
+
+    // З розбивкою: текст ділиться на речення. Без розбивки: увесь текст одним записом.
+    let items
+    if (split) {
+      items = splitSentences(text, { minLength: 16 })
+      if (!items.length) return setMessage("❌ Не вдалося розбити на речення")
+    } else {
+      items = [text]
+    }
 
     const csvText = buildCSVText(selectedSection.name, topicName, items, target)
 
@@ -112,12 +91,9 @@ export default function ImportTextModal({ open, onClose, sections = [], onSucces
     setText("")
     setTarget("word")
     setSplit(true)
-    setSentences(null)
     setMessage("")
     onClose()
   }
-
-  const targetCol = target === "word" ? "Слова" : "Переклад"
 
   return (
     <div
@@ -187,14 +163,14 @@ export default function ImportTextModal({ open, onClose, sections = [], onSucces
 
         {/* Розбивати на речення */}
         <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, cursor: "pointer" }}>
-          <input type="checkbox" checked={split} onChange={(e) => toggleSplit(e.target.checked)} disabled={isPending} />
+          <input type="checkbox" checked={split} onChange={(e) => setSplit(e.target.checked)} disabled={isPending} />
           Розбивати на речення
           <span style={{ fontSize: 12, color: "#6b7280" }}>
             {split ? "(кожне речення окремим записом)" : "(увесь текст одним записом)"}
           </span>
         </label>
 
-        {/* Секція — випадаючий список */}
+        {/* Секція */}
         <div>
           <label style={lbl}>Секція</label>
           <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} style={inp}>
@@ -218,97 +194,31 @@ export default function ImportTextModal({ open, onClose, sections = [], onSucces
           />
         </div>
 
-        {/* Textarea тексту */}
+        {/* Текст */}
         <div>
           <label style={lbl}>Текст</label>
           <textarea
             style={{ ...inp, minHeight: 140, resize: "vertical" }}
             value={text}
-            onChange={(e) => {
-              setText(e.target.value)
-              setSentences(null)
-            }}
+            onChange={(e) => setText(e.target.value)}
             placeholder="Вставте текст тут..."
           />
         </div>
 
-        {/* Кнопка розбивки (лише з розбивкою) */}
-        {split && (
-          <button style={{ ...btn, background: "#3b82f6", color: "#fff" }} onClick={handleSplit} disabled={isPending}>
-            ✂️ Розбити на речення
-          </button>
-        )}
-
         {/* Повідомлення */}
         {message && <p style={{ fontSize: 13, color: "#374151", margin: 0 }}>{message}</p>}
 
-        {/* Preview речень (лише з розбивкою) */}
-        {split && sentences && (
-          <>
-            <p style={{ fontSize: 13, fontWeight: 600, margin: 0 }}>Буде імпортовано в колонку «{targetCol}»:</p>
-            <div
-              style={{
-                border: "1px solid #e5e7eb",
-                borderRadius: 10,
-                maxHeight: 280,
-                overflowY: "auto",
-                padding: 8,
-                display: "flex",
-                flexDirection: "column",
-                gap: 4,
-              }}
-            >
-              {sentences.map((sentence, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: 6,
-                    padding: "5px 6px",
-                    borderRadius: 6,
-                    backgroundColor: "#f9fafb",
-                  }}
-                >
-                  <span style={{ fontSize: 11, color: "#9ca3af", minWidth: 22, paddingTop: 2 }}>{idx + 1}</span>
-                  <span style={{ flex: 1, fontSize: 13, lineHeight: 1.5, color: "#111827" }}>{sentence}</span>
-                  <button
-                    onClick={() => handleRemove(idx)}
-                    style={{
-                      background: "none",
-                      border: "none",
-                      cursor: "pointer",
-                      color: "#ef4444",
-                      fontSize: 13,
-                      padding: "2px 4px",
-                      flexShrink: 0,
-                    }}
-                  >
-                    ✕
-                  </button>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-
-        {/* Кнопки дій */}
+        {/* Кнопки дій: «Імпортувати» завжди видима */}
         <div style={{ display: "flex", gap: 10 }}>
-          {(!split || sentences) && (
-            <button
-              style={{ ...btn, background: "#22c55e", color: "#fff", flex: 1 }}
-              onClick={handleImport}
-              disabled={isPending || (split && !sentences?.length)}
-            >
-              {isPending
-                ? "⏳ Імпортую..."
-                : split
-                  ? `⬇ Імпортувати (${sentences.length})`
-                  : `⬇ Імпортувати як один запис в «${targetCol}»`}
-            </button>
-          )}
           <button
-            style={{ ...btn, background: "#e5e7eb", color: "#374151", flex: split && !sentences ? 1 : undefined }}
+            style={{ ...btn, background: "#22c55e", color: "#fff", flex: 1 }}
+            onClick={handleImport}
+            disabled={isPending}
+          >
+            {isPending ? "⏳ Імпортую..." : `⬇ Імпортувати (${split ? "з розбивкою" : "без розбивки"})`}
+          </button>
+          <button
+            style={{ ...btn, background: "#e5e7eb", color: "#374151" }}
             onClick={handleClose}
             disabled={isPending}
           >

@@ -6,7 +6,6 @@ import {
   getSections,
   createSection,
   updateSection,
-  deleteSection,
   deleteSections,
 } from "@/app/actions/words/sectionActions"
 // import { useAuth } from "@/app/context/AuthContext"
@@ -90,19 +89,7 @@ export default function SectionsPage() {
     })
   }
 
-  //   const handleDelete = (section) => {
-  //     if (!confirm("Ви впевнені, що хочете видалити цю секцію?")) return
-  //     startTransition(async () => {
-  //       try {
-  //         await deleteSection(section.id, user)
-  //         setMessage("Секцію видалено")
-  //         setActionsOk(true)
-  //         loadSections()
-  //       } catch (err) {
-  //         setMessage("Помилка: " + err.message)
-  //       }
-  //     })
-  //   }
+  
   const handleDelete = (t) => {
     console.log("topics/handleDelete/t=", t)
     if (!confirm(`Ви впевнені, що хочете видалити ${t.length} секцій?`)) return
