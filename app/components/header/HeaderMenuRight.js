@@ -8,17 +8,17 @@ import HeaderThemesDroopMenu from "./theme/HeaderThemesMenuButton.js"
 
 const HeaderMenuRight = () => {
   return (
-    // <div className=" flex h-16 items-center justify-between">
     <div className=" flex items-center justify-end  h-full">
       {/* Іконки головного меню Seting */}
-      <div className="hidden md:flex  h-full">
+      {/* <div className="hidden md:flex  h-full"> */}
+      <div className="hidden lg:flex  h-full">
         {/* User */}
         <UserSwitcher />
         {/*Всі теми */}
         <HeaderThemesDroopMenu />
       </div>
       {/* Випадаюче меню Seting(мобільне) */}
-      <div className="headerMenuRight__mobile">
+      <div className="flex items-center lg:hidden">
         <HeaderMobileDroopMenu />
       </div>
     </div>

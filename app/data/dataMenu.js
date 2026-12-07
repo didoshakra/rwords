@@ -34,11 +34,11 @@
 //   },
 // ]
 export const headMenu = [
-  {
-    id: 1,
-    title: "Домашня",
-    url: "/",
-  },
+  //   {
+  //     id: 1,
+  //     title: "Домашня",
+  //     url: "/",
+  //   },
   {
     id: 2,
     title: "RWords",
@@ -55,27 +55,32 @@ export const headMenu = [
       },
       {
         id: 3,
-        title: "Слова/Теми/Групи",
-        // roles: ["admin", "moderator", "user"], // ❗️ admin і moderator
-        submenu: [
-          {
-            id: 1,
-            title: "Слова по темах і групах",
-            url: "/words",
-          },
-
-          {
-            id: 2,
-            title: "Теми",
-            url: "/words/topics",
-          },
-          {
-            id: 3,
-            title: "Групи тем",
-            url: "/words/sections",
-          },
-        ],
+        title: "Слова по темах і групах",
+        url: "/words",
       },
+      //   {
+      //     id: 3,
+      //     title: "Слова/Теми/Групи",
+      //     // roles: ["admin", "moderator", "user"], // ❗️ admin і moderator
+      //     submenu: [
+      //       {
+      //         id: 1,
+      //         title: "Слова по темах і групах",
+      //         url: "/words",
+      //       },
+
+      //       {
+      //         id: 2,
+      //         title: "Теми",
+      //         url: "/words/topics",
+      //       },
+      //       {
+      //         id: 3,
+      //         title: "Групи тем",
+      //         url: "/words/sections",
+      //       },
+      //     ],
+      //   },
       {
         id: 4,
         title: "Правила",
@@ -118,6 +123,12 @@ export const headMenu = [
             url: "/pictures/pictures_topics",
           },
         ],
+      },
+      {
+        id: 3,
+        title: "Shorts",
+        url: "/shorts",
+        roles: ["admin", "moderator"], // ❗️ admin і moderator
       },
       //   {
       //     id: 2,
@@ -232,12 +243,12 @@ export const headMenu = [
     title: "Про мене",
     url: "/about",
   },
-  {
-    id: 6,
-    title: "Shorts",
-    url: "/shorts",
-    roles: ["admin", "moderator"], // ❗️ admin і moderator
-  },
+  //   {
+  //     id: 6,
+  //     title: "Shorts",
+  //     url: "/shorts",
+  //     roles: ["admin", "moderator"], // ❗️ admin і moderator
+  //   },
 ]
 export const menuAdmin = [
   {

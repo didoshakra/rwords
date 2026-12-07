@@ -1,14 +1,17 @@
 "use client"
 // app/components/study/PlayerSettingsPanel.js
-// Панель налаштувань плеєра (відкривається кнопкою ⚙ у StudyPlayer.js).
+// Панель налаштувань плеєра (відкривається кнопкою ⚙ у StudyPlayer.js і в читачі).
 // Налаштування зберігаються в localStorage браузера.
+// Мови оригіналу й перекладу більше не вибираються тут: вони беруться з /settings (lib/settings.js).
 
 import { useEffect, useState } from "react"
 import { DEFAULT_PLAYER_SETTINGS } from "@/app/hooks/useWordPlayer"
+import { useSettings } from "@/lib/settings"
+import LangBar from "@/app/components/settings/LangBar"
 
 export const STORAGE_KEY = "rwords.player.settings"
 export const ALL_TYPES = ["word", "phrase", "sentence"]
-const TYPE_LABELS = { word: "Слова", phrase: "Фрази", sentence: "Речення" }
+const TYPE_LABELS = { word: "Оригінал", phrase: "Фрази", sentence: "Речення" }
 
 export function loadSavedSettings() {
   try {
@@ -23,25 +26,6 @@ export function saveSettings(cfg) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg))
   } catch {}
 }
-
-const LANGUAGES = [
-  ["en-US", "Англійська (США)"],
-  ["en-GB", "Англійська (Британська)"],
-  ["uk-UA", "Українська"],
-  ["de-DE", "Німецька"],
-  ["fr-FR", "Французька"],
-  ["es-ES", "Іспанська"],
-  ["it-IT", "Італійська"],
-  ["pl-PL", "Польська"],
-  ["pt-PT", "Португальська"],
-  ["pt-BR", "Португальська (Бразилія)"],
-  ["cs-CZ", "Чеська"],
-  ["nl-NL", "Голландська (Нідерланди)"],
-  ["sv-SE", "Шведська"],
-  ["da-DK", "Данська"],
-  ["fi-FI", "Фінська"],
-  ["nb-NO", "Норвезька"],
-]
 
 const SAMPLE = {
   uk: "Тест голосу",
@@ -114,7 +98,9 @@ function VoiceField({ label, lang, voiceName, voices, rate, onVoice, autoLabel =
 
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-sm">{label}</span>
+      <span className="text-sm">
+        {label} <span className="opacity-60">({lang})</span>
+      </span>
       {list.length === 0 ? (
         <p className="text-xs opacity-70">Голосів для цієї мови немає. Буде використано системний.</p>
       ) : (
@@ -139,6 +125,7 @@ function VoiceField({ label, lang, voiceName, voices, rate, onVoice, autoLabel =
 }
 
 export default function PlayerSettingsPanel({ value, onSave, onClose, reader = false }) {
+  const { settings } = useSettings() // мови оригіналу й перекладу
   const [d, setD] = useState(() => ({ ...DEFAULT_PLAYER_SETTINGS, types: ALL_TYPES, ...value }))
   const voices = useVoices()
   const set = (patch) => setD((prev) => ({ ...prev, ...patch }))
@@ -147,6 +134,10 @@ export default function PlayerSettingsPanel({ value, onSave, onClose, reader = f
       ...prev,
       types: prev.types.includes(t) ? prev.types.filter((x) => x !== t) : [...prev.types, t],
     }))
+
+  // Мови завжди з налаштувань сайту
+  const fromLang = settings.fromLang
+  const toLang = settings.toLang
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 md:items-center" onClick={onClose}>
@@ -231,45 +222,21 @@ export default function PlayerSettingsPanel({ value, onSave, onClose, reader = f
 
         <section className="flex flex-col gap-3">
           <h3 className="text-sm font-semibold">Мови й голоси</h3>
-          <label className="flex flex-col gap-1 text-sm">
-            {reader ? "Мова перекладу" : "Мова оригіналу"}
-            <select
-              className={field}
-              value={d.fromLang}
-              onChange={(e) => set({ fromLang: e.target.value, fromVoice: "", repeatVoice: "" })}
-            >
-              {LANGUAGES.map(([code, name]) => (
-                <option key={code} value={code}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div>
+            <LangBar />
+            <p className="mt-1 text-xs opacity-70">Мови змінюються в налаштуваннях сайту.</p>
+          </div>
           <VoiceField
-            label={reader ? "Голос перекладу" : "Голос оригіналу"}
-            lang={d.fromLang}
+            label="Голос оригіналу"
+            lang={fromLang}
             voiceName={d.fromVoice}
             voices={voices}
             rate={d.rate}
             onVoice={(v) => set({ fromVoice: v })}
           />
-          <label className="flex flex-col gap-1 text-sm">
-            {reader ? "Мова тексту" : "Мова перекладу"}
-            <select
-              className={field}
-              value={d.toLang}
-              onChange={(e) => set({ toLang: e.target.value, toVoice: "", repeatVoice: "" })}
-            >
-              {LANGUAGES.map(([code, name]) => (
-                <option key={code} value={code}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
           <VoiceField
-            label={reader ? "Голос тексту" : "Голос перекладу"}
-            lang={d.toLang}
+            label="Голос перекладу"
+            lang={toLang}
             voiceName={d.toVoice}
             voices={voices}
             rate={d.rate}
@@ -278,7 +245,7 @@ export default function PlayerSettingsPanel({ value, onSave, onClose, reader = f
           {!reader && (
             <VoiceField
               label="Голос повтору (другої частини)"
-              lang={d.reverseOrder ? d.fromLang : d.toLang}
+              lang={d.reverseOrder ? fromLang : toLang}
               voiceName={d.repeatVoice}
               voices={voices}
               rate={d.rate}
@@ -307,7 +274,7 @@ export default function PlayerSettingsPanel({ value, onSave, onClose, reader = f
           <button
             type="button"
             disabled={d.types.length === 0}
-            onClick={() => onSave(d)}
+            onClick={() => onSave({ ...d, fromLang, toLang })}
             className="min-h-[44px] rounded-full bg-btBg px-4 font-medium text-white hover:opacity-70 disabled:opacity-40"
           >
             Зберегти

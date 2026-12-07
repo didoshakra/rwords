@@ -5,21 +5,19 @@
 import { useState, useTransition } from "react"
 import { importCSV, importBatch } from "@/app/actions/words/wordActions"
 import { splitSentences } from "@/lib/splitSentences"
+import { useSettings } from "@/lib/settings"
+import LangBar from "@/app/components/settings/LangBar"
 
 // Формат імпорту: **Секція, *Тема, заголовок колонки, далі записи.
 // Усе в лапках, щоб ; і переноси всередині не ламали рядок.
-// column: "word" (колонка «Слова») або "translation" (колонка «Переклад»).
+// column: "word" (колонка «Оригінал») або "translation" (колонка «Переклад»).
 function buildCSVText(sectionName, topicName, items, column) {
   const q = (s) => `"${s.replace(/\s+/g, " ").trim().replace(/"/g, '""')}"`
   return [`**${q(sectionName)}`, `*${q(topicName)}`, `#${column}`, ...items.map(q)].join("\n")
 }
 
-const TARGETS = {
-  word: { label: "Текст → Слово", hint: "Текст піде в колонку «Слова»" },
-  translation: { label: "Текст → Переклад", hint: "Текст піде в колонку «Переклад»" },
-}
-
 export default function ImportTextModal({ open, onClose, sections = [], onSuccess }) {
+  const { from, to } = useSettings() // коди мов з налаштувань, напр. "uk" і "en"
   const [sectionId, setSectionId] = useState("")
   const [topicName, setTopicName] = useState("")
   const [text, setText] = useState("")
@@ -29,6 +27,11 @@ export default function ImportTextModal({ open, onClose, sections = [], onSucces
   const [isPending, startTransition] = useTransition()
 
   if (!open) return null
+
+  const TARGETS = {
+    word: { label: `Текст → Оригінал (${from})`, hint: `Текст піде в колонку «Оригінал» (мова: ${from})` },
+    translation: { label: `Текст → Переклад (${to})`, hint: `Текст піде в колонку «Переклад» (мова: ${to})` },
+  }
 
   const selectedSection = sections.find((s) => s.id?.toString() === sectionId)
 
@@ -132,6 +135,11 @@ export default function ImportTextModal({ open, onClose, sections = [], onSucces
           >
             ✕
           </button>
+        </div>
+
+        {/* Мови з налаштувань (тап відкриває /settings) */}
+        <div>
+          <LangBar />
         </div>
 
         {/* Куди писати текст (разовий перемикач) */}

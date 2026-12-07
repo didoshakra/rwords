@@ -12,6 +12,8 @@ import PlayerSettingsPanel, {
   saveSettings,
 } from "@/app/components/study/PlayerSettingsPanel"
 import { CtrlButton } from "@/app/components/study/StudyPlayer"
+import { useSettings, langName } from "@/lib/settings"
+import LangBar from "@/app/components/settings/LangBar"
 
 // Переклад через відкритий маршрут (lib/wordsCore не можна імпортувати в клієнтський код: він тягне postgres)
 async function translateViaApi(text, from, to) {
@@ -25,19 +27,27 @@ async function translateViaApi(text, from, to) {
   return data?.translation ?? ""
 }
 
-// Мова тексту читання: "en" = іноземний (виділене → «Переклад», переклад uk → «Слово»),
-// "ua" = рідна (виділене → «Слово», переклад en → «Переклад»)
-const LANGS = {
-  en: {
-    column: "translation",
-    from: "en",
-    to: "uk",
-    hint: "Виділене піде в «Переклад», український переклад у «Слово»",
-  },
-  ua: { column: "word", from: "uk", to: "en", hint: "Виділене піде в «Слово», англійський переклад у «Переклад»" },
+// Мова тексту читання (коди from/to беруться з налаштувань):
+// "tran" = текст мовою ПЕРЕКЛАДУ: виділене → «Переклад», переклад мовою оригіналу → «Оригінал»
+// "orig" = текст мовою ОРИГІНАЛУ: виділене → «Оригінал», переклад мовою перекладу → «Переклад»
+function getLangs(from, to) {
+  return {
+    tran: {
+      column: "translation",
+      from: to,
+      to: from,
+      hint: `Виділене (${to}) піде в «Переклад», переклад (${from}) в «Оригінал»`,
+    },
+    orig: {
+      column: "word",
+      from: from,
+      to: to,
+      hint: `Виділене (${from}) піде в «Оригінал», переклад (${to}) в «Переклад»`,
+    },
+  }
 }
 
-function TextLangSwitch({ value, onChange }) {
+function TextLangSwitch({ value, onChange, langs, settings }) {
   const btn = (active) =>
     "px-3 py-1.5 text-sm rounded-lg border transition-colors " +
     (active
@@ -45,20 +55,19 @@ function TextLangSwitch({ value, onChange }) {
       : "border-gray-200 text-gray-500 hover:bg-gray-50")
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm text-gray-600">Мова тексту:</span>
-        <button type="button" className={btn(value === "en")} onClick={() => onChange("en")}>
-          EN (іноземна)
+        <button type="button" className={btn(value === "tran")} onClick={() => onChange("tran")}>
+          Переклад ({langName(settings.toLang)})
         </button>
-        <button type="button" className={btn(value === "ua")} onClick={() => onChange("ua")}>
-          UA (оригінал)
+        <button type="button" className={btn(value === "orig")} onClick={() => onChange("orig")}>
+          Оригінал ({langName(settings.fromLang)})
         </button>
       </div>
-      <span className="text-xs text-gray-400">{LANGS[value].hint}</span>
+      <span className="text-xs text-gray-400">{langs[value].hint}</span>
     </div>
   )
 }
-
 // ─── Попап ──────────────────────────────────────────────────────────────────
 
 function WordPopup({
@@ -73,6 +82,7 @@ function WordPopup({
   onAdded,
   type,
   lang,
+  langs,
 }) {
   const [translation, setTranslation] = useState("")
   const [loadingTranslation, setLoadingTranslation] = useState(true)
@@ -84,7 +94,7 @@ function WordPopup({
   const popupRef = useRef(null)
   const textareaRef = useRef(null)
 
-  const L = LANGS[lang]
+  const L = langs[lang]
   const POPUP_WIDTH = 700
   const MAX_TEXTAREA_HEIGHT = 160
 
@@ -185,19 +195,19 @@ function WordPopup({
         overflowY: "auto",
         zIndex: 1000,
       }}
-      className="relative bg-white border border-gray-200 rounded-xl shadow-2xl p-4 flex flex-col gap-3"
+      className="relative bg-kBg dark:bg-pBg1D border border-kBor dark:border-hBorderD text-kOn dark:text-pOn1D rounded-xl shadow-2xl p-4 flex flex-col gap-3"
     >
       <button
         onClick={onClose}
-        className="absolute top-2 right-2 text-gray-300 hover:text-gray-500 text-xl leading-none"
+        className="absolute top-2 right-2 text-pOn dark:text-pOnD opacity-40 hover:opacity-80 text-xl leading-none"
       >
         ×
       </button>
 
       {/* Куди піде виділене + разовий перемикач */}
       <div className="flex flex-wrap items-center gap-2 pr-6">
-        <span className="text-xs text-gray-500 flex-1 min-w-[240px]">
-          Мова тексту: <b>{lang === "en" ? "EN" : "UA"}</b>. {L.hint}
+        <span className="text-xs text-pOn dark:text-pOnD opacity-70 flex-1 min-w-[240px]">
+          Мова тексту: <b>{L.from}</b>. {L.hint}
         </span>
         <button
           type="button"
@@ -205,8 +215,8 @@ function WordPopup({
           className={
             "text-xs rounded-lg px-2 py-1.5 border transition-colors " +
             (noTranslate
-              ? "bg-amber-400 border-amber-500 text-gray-900 font-semibold"
-              : "border-gray-200 text-gray-500 hover:bg-gray-50")
+              ? "bg-bt1Bg dark:bg-bt1BgD border-bt1Bg dark:border-bt1BgD text-bt1On dark:text-bt1OnD font-semibold"
+              : "bg-fBg dark:bg-fBgD border-fBor dark:border-fBorD text-fOn dark:text-fOnD hover:bg-pBg1 dark:hover:bg-pBg1D")
           }
         >
           {noTranslate ? "✓ Без перекладу" : "Без перекладу"}
@@ -221,10 +231,10 @@ function WordPopup({
           <textarea
             ref={textareaRef}
             style={{ maxHeight: MAX_TEXTAREA_HEIGHT, overflowY: "auto" }}
-            className="border border-gray-200 rounded-lg px-2 py-1.5 text-sm w-full resize-none focus:outline-none focus:ring-2 focus:ring-blue-200 pr-5"
+            className="bg-fBg dark:bg-fBgD text-fOn dark:text-fOnD border border-fBor dark:border-fBorD rounded-lg px-2 py-1.5 text-sm w-full resize-none focus:outline-none focus:border-fBorFocus dark:focus:border-fBorFocusD focus:ring-2 focus:ring-teal-100 pr-5"
             value={translation}
             onChange={(e) => setTranslation(e.target.value)}
-            placeholder={lang === "en" ? "Переклад (українською)" : "Переклад (англійською)"}
+            placeholder={`Переклад (${L.to})`}
             rows={1}
           />
         ))}
@@ -261,7 +271,7 @@ function WordPopup({
             </button>
             <button
               onClick={onClose}
-              className="flex-1 text-xs border border-gray-200 rounded-lg px-2 py-1.5 text-gray-500 hover:bg-gray-50 transition-colors"
+              className="flex-1 bg-kBg dark:bg-pBg1D border border-kBor dark:border-hBorderD text-pOn dark:text-pOnD rounded-lg px-2 py-1.5 hover:bg-pBg1 dark:hover:bg-pBg1D transition-colors"
             >
               Відмінити
             </button>
@@ -272,7 +282,7 @@ function WordPopup({
       {/* Запит назви тексту — лише якщо тема ще не створена і назва ніде не вказана */}
       {userId && step === "needTitle" && (
         <div className="flex flex-col gap-2">
-          <div className="text-xs text-amber-700 bg-amber-50 rounded-lg px-2 py-1.5">
+          <div className="bg-fBg dark:bg-fBgD text-fOn dark:text-fOnD border border-fBor dark:border-fBorD rounded-lg px-2 py-1.5 text-sm w-full focus:outline-none focus:border-fBorFocus dark:focus:border-fBorFocusD focus:ring-2 focus:ring-teal-100 pr-5">
             Вкажіть назву тексту — вона стане назвою теми
           </div>
           <input
@@ -286,7 +296,7 @@ function WordPopup({
           <button
             onClick={() => handleAdd(false)}
             disabled={!localTitle.trim()}
-            className="w-full bg-blue-600 text-white text-sm rounded-lg px-3 py-2 hover:bg-blue-700 disabled:opacity-40 transition-colors font-medium"
+            className="w-full bg-bt1Bg dark:bg-bt1BgD text-bt1On dark:text-bt1OnD text-sm rounded-lg px-3 py-2 hover:bg-bt1BgHov dark:hover:bg-bt1BgHovD disabled:opacity-40 transition-colors font-medium"
           >
             Зберегти і додати
           </button>
@@ -298,7 +308,7 @@ function WordPopup({
         <button
           onClick={() => handleAdd(false)}
           disabled={step === "adding" || loadingTranslation}
-          className="w-full bg-blue-600 text-white text-sm rounded-lg px-3 py-2 hover:bg-blue-700 disabled:opacity-40 transition-colors font-medium"
+          className="w-full bg-bt1Bg dark:bg-bt1BgD text-bt1On dark:text-bt1OnD text-sm rounded-lg px-3 py-2 hover:bg-bt1BgHov dark:hover:bg-bt1BgHovD disabled:opacity-40 transition-colors font-medium"
         >
           {step === "adding" ? "Додаємо..." : "Додати в словник"}
         </button>
@@ -312,8 +322,12 @@ function WordPopup({
 const cleanWord = (s) => s.replace(/[^a-zA-ZÀ-öø-ÿА-яҐґєіїЄІЇ]/g, "").toLowerCase()
 
 // Яскраві стилі: слово у словнику (зелене тло), додано зараз (блакитне тло з підкресленням)
-const KNOWN_CLS = "bg-emerald-200 text-emerald-900 font-semibold rounded px-0.5"
-const ADDED_CLS = "bg-sky-300 text-sky-950 font-semibold underline decoration-2 underline-offset-2 rounded px-0.5"
+// const KNOWN_CLS = "bg-emerald-200 text-emerald-900 font-semibold rounded px-0.5"
+// const ADDED_CLS = "bg-sky-300 text-sky-950 font-semibold underline decoration-2 underline-offset-2 rounded px-0.5"
+
+// Слова виділяються тільки кольором тексту
+const KNOWN_CLS = "text-levelHover font-semibold"
+const ADDED_CLS = "text-infoMsg dark:text-infoMsgD font-semibold underline decoration-1 underline-offset-2"
 
 function renderHighlightedText(text, knownWords, addedInSession) {
   const tokens = text.split(/(\s+)/)
@@ -343,11 +357,13 @@ function renderHighlightedText(text, knownWords, addedInSession) {
 export default function ReaderPage() {
   const { data: session } = useSession()
   const user = session?.user
+  const { settings, from, to } = useSettings()
+  const langs = useMemo(() => getLangs(from, to), [from, to])
 
   const [textTitle, setTextTitle] = useState("")
   const [text, setText] = useState("")
   const [readMode, setReadMode] = useState(false)
-  const [textLang, setTextLang] = useState("en") // разовий перемикач: мова тексту читання
+  const [textLang, setTextLang] = useState("tran") // разовий перемикач: мова тексту читання;
 
   const [topicId, setTopicId] = useState(null)
   const [topicName, setTopicName] = useState("")
@@ -386,7 +402,7 @@ export default function ReaderPage() {
   const words = useMemo(
     () =>
       spoken.map((t, i) =>
-        textLang === "en"
+        textLang === "tran"
           ? { id: i, word: "", translation: t, topic_id: 1, type: "sentence" }
           : { id: i, word: t, translation: "", topic_id: 1, type: "sentence" },
       ),
@@ -395,7 +411,7 @@ export default function ReaderPage() {
   const plainWords = useMemo(
     () =>
       spoken.map((t, i) =>
-        textLang === "en"
+        textLang === "tran"
           ? { id: i, word: "", translation: t, topic_id: 1, type: "sentence" }
           : { id: i, word: t, translation: "", topic_id: 1, type: "sentence" },
       ),
@@ -403,9 +419,13 @@ export default function ReaderPage() {
   )
 
   // reverseOrder: true = спочатку translation. Для EN текст у translation, для UA у word.
+  // reverseOrder: true = спочатку translation. Для "tran" текст у translation, для "orig" у word.
+  // Мови озвучки беруться з налаштувань сайту.
   const hookCfg = {
     ...cfg,
-    reverseOrder: textLang === "en" ? textFirst : !textFirst,
+    fromLang: settings.fromLang,
+    toLang: settings.toLang,
+    reverseOrder: textLang === "tran" ? textFirst : !textFirst,
     repeatTranslation: false,
     repeatVoice: "",
   }
@@ -421,18 +441,19 @@ export default function ReaderPage() {
         const w = words[i]
         if (w.fetched || pendingRef.current.has(w)) continue
         pendingRef.current.add(w)
+        const L = langs[textLang]
         try {
-          if (textLang === "en") w.word = await translateViaApi(w.translation, "en", "uk")
-          else w.translation = await translateViaApi(w.word, "uk", "en")
+          if (textLang === "tran") w.word = await translateViaApi(w.translation, L.from, L.to)
+          else w.translation = await translateViaApi(w.word, L.from, L.to)
         } catch {
-          if (textLang === "en") w.word = ""
+          if (textLang === "tran") w.word = ""
           else w.translation = ""
         }
         w.fetched = true
         pendingRef.current.delete(w)
       }
     },
-    [words, textLang],
+    [words, textLang, langs],
   )
 
   useEffect(() => {
@@ -554,7 +575,7 @@ export default function ReaderPage() {
   // ── Слова юзера для підсвічування (колонка залежить від мови тексту) ──
   useEffect(() => {
     if (!user?.id) return
-    getUserWordsSet(LANGS[textLang].column)
+    getUserWordsSet(langs[textLang].column)
       .then((ws) => setKnownWords(new Set(ws)))
       .catch(() => {})
   }, [user, textLang])
@@ -627,13 +648,13 @@ export default function ReaderPage() {
       {/* Заголовок */}
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-2">
-          <h1 className="text-xl font-semibold text-gray-800">Читач</h1>
+          <h1 className="text-xl font-semibold text-hOn dark:text-hOnD">Читач</h1>
           <button
             type="button"
             onClick={() => window.open("/help/reader", "_blank", "noopener")}
             title="Довідка"
             aria-label="Довідка"
-            className="w-7 h-7 rounded-full bg-blue-600 text-white text-sm font-medium hover:opacity-70"
+            className="w-7 h-7 rounded-full bg-bt1Bg dark:bg-bt1BgD text-bt1On dark:text-bt1OnD text-sm font-medium hover:opacity-70"
           >
             ?
           </button>
@@ -656,35 +677,39 @@ export default function ReaderPage() {
       {/* Режим вводу */}
       {!readMode && (
         <div className="flex flex-col gap-4">
-          <TextLangSwitch value={textLang} onChange={changeTextLang} />
+          <LangBar />
+          <TextLangSwitch value={textLang} onChange={changeTextLang} langs={langs} settings={settings} />
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-hOn dark:text-hOnD mb-1">
               Назва тексту{" "}
-              <span className="text-gray-400 font-normal">(стане темою у вашій секції; можна вказати пізніше)</span>
+              <span className="text-pOn dark:text-pOnD opacity-60 font-normal">
+                (стане темою у вашій секції; можна вказати пізніше)
+              </span>
             </label>
             <input
               type="text"
               value={textTitle}
               onChange={(e) => setTextTitle(e.target.value)}
               placeholder="Наприклад: Harry Potter ch.1"
-              className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="w-full bg-fBg dark:bg-fBgD text-fOn dark:text-fOnD border border-fBor dark:border-fBorD rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-fBorFocus dark:focus:border-fBorFocusD"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Текст</label>
+            <label className="block text-sm font-medium text-hOn dark:text-hOnD mb-1">Текст</label>
             <textarea
               autoFocus
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Вставте або введіть текст для читання..."
-              className="w-full border border-gray-200 rounded-xl p-4 text-base leading-relaxed resize-none focus:outline-none focus:ring-2 focus:ring-blue-200"
+              //   className="w-full border border-gray-200 rounded-xl p-4 text-base leading-relaxed resize-none focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="w-full p-4 text-base leading-relaxed resize-none bg-fBg dark:bg-fBgD text-fOn dark:text-fOnD border border-fBor dark:border-fBorD rounded-xl px-3 py-2 focus:outline-none focus:border-fBorFocus dark:focus:border-fBorFocusD"
               rows={14}
             />
           </div>
           <button
             onClick={handleStartReading}
             disabled={!text.trim()}
-            className="self-end bg-blue-600 text-white px-5 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 disabled:opacity-40 transition-colors"
+            className="self-end bg-bt1Bg dark:bg-bt1BgD text-bt1On dark:text-bt1OnD px-5 py-2 rounded-xl text-sm font-medium hover:bg-bt1BgHov dark:hover:bg-bt1BgHovD disabled:opacity-40 transition-colors"
           >
             Читати →
           </button>
@@ -695,13 +720,13 @@ export default function ReaderPage() {
       {readMode && (
         <>
           <div className="mb-3">
-            <TextLangSwitch value={textLang} onChange={changeTextLang} />
+            <TextLangSwitch value={textLang} onChange={changeTextLang} langs={langs} settings={settings} />
           </div>
-          <div className="flex items-center gap-4 mb-4 text-xs text-gray-500 flex-wrap">
+          <div className="flex items-center gap-4 mb-4 text-xs text-pOn dark:text-pOnD opacity-70 flex-wrap">
             {sectionName && topicName && (
-              <span className="text-gray-500">
-                📥 <span className="font-medium text-gray-700">{sectionName}</span> →{" "}
-                <span className="font-medium text-gray-700">{topicName}</span>
+              <span className="text-pOn dark:text-pOnD opacity-70">
+                📥 <span className="font-medium text-pOn dark:text-pOnD">{sectionName}</span> →{" "}
+                <span className="font-medium text-pOn dark:text-pOnD">{topicName}</span>
               </span>
             )}
 
@@ -712,14 +737,14 @@ export default function ReaderPage() {
               <span className={ADDED_CLS}>слово</span> додано зараз
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-amber-200 inline-block" />
+              <span className="w-3 h-3 rounded-sm bg-tabTrBgSelHov dark:bg-tabTrBgSelD inline-block" />
               речення, що звучить
             </span>
           </div>
 
           <div
             ref={readerRef}
-            className="bg-white border border-gray-100 rounded-xl p-6 shadow-sm leading-8 text-gray-900 cursor-text whitespace-pre-line"
+            className="bg-kBg dark:bg-pBg1D border border-kBor dark:border-hBorderD text-kOn dark:text-pOn1D rounded-xl p-6 shadow-sm leading-8 cursor-text whitespace-pre-line"
             style={{ fontFamily: "Georgia, serif", fontSize: "1.05rem", userSelect: "text" }}
           >
             {sents.map((s, i) => {
@@ -731,7 +756,7 @@ export default function ReaderPage() {
                   <span
                     ref={on ? activeRef : null}
                     onClick={() => handleSentenceClick(i)}
-                    className={"rounded px-0.5 transition-colors " + (on ? "bg-amber-200" : "")}
+                    className={"rounded px-0.5 transition-colors " + (on ? "bg-tabTrBgSelHov dark:bg-tabTrBgSelD" : "")}
                     style={{ boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}
                   >
                     {renderHighlightedText(core, knownWords, addedInSession)}
@@ -752,7 +777,7 @@ export default function ReaderPage() {
 
       {/* Плашка озвучки */}
       {readMode && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 p-2 backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-hBorder dark:border-hBorderD bg-pBg/95 dark:bg-pBgD/95 p-2 backdrop-blur">
           {!p.supported && <p className="text-center text-xs text-red-700">Цей браузер не підтримує озвучку.</p>}
           {p.supported && p.missingLangs.length > 0 && (
             <p className="text-center text-xs text-amber-800">
@@ -760,7 +785,7 @@ export default function ReaderPage() {
             </p>
           )}
           <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-2">
-            <span className="text-sm tabular-nums text-gray-600">
+            <span className="text-sm tabular-nums text-pOn dark:text-pOnD opacity-70">
               {started ? p.index + 1 : 0} з {p.total}
             </span>
             <CtrlButton
@@ -831,7 +856,7 @@ export default function ReaderPage() {
               ⚙
             </CtrlButton>
           </div>
-          <p className="mt-1 text-center text-xs text-gray-500" role="status" aria-live="polite">
+          <p className="mt-1 text-center text-xs text-pOn dark:text-pOnD opacity-70" role="status" aria-live="polite">
             {p.notice ||
               (p.finished
                 ? "✔ Кінець тексту"
@@ -851,6 +876,7 @@ export default function ReaderPage() {
           anchor={popup.anchor}
           type={popup.type}
           lang={textLang}
+          langs={langs}
           topicId={topicId}
           pageTitle={textTitle}
           onEnsureTopic={ensureTopic}

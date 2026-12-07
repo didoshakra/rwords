@@ -50,7 +50,12 @@ const ThemesMenuDroop = ({
     { title: "tNavy", name: "Navy", bg: "#6686a7" },
     { title: "tGraphite", name: "tGraphite", bg: "#8993a0" },
     { title: "tOlive", name: "Olive", bg: "#a9ae68" },
-    // //Tailwind палітри
+    // //Tailwind
+    // Холодні кольори
+    { title: "tZinc", name: "Zinc", bg: "#a1a1aa" },
+    // { title: "tGray", name: "Gray", bg: "#d1d5db" },
+    // { title: "tSlate", name: "Slate", bg: "#cbd5e1" },
+    // { title: "tNeutral", name: "Neutral", bg: "#d4d4d4" },
     // Теплі кольори
     { title: "tRed", name: "Red", bg: "#ef4444" },
     { title: "tRose", name: "Rose", bg: "#fb7185" },
@@ -66,11 +71,7 @@ const ThemesMenuDroop = ({
     { title: "tIndigo", name: "Indigo", bg: "#818cf8" },
     { title: "tViolet", name: "Violet", bg: "#a78bfa" },
     { title: "tFuchsia", name: "Fuchsia", bg: "#e879f9" },
-    { title: "tFuchsia", name: "Fuchsia", bg: "#e879f9" },
-    { title: "tZinc", name: "Zinc", bg: "#a1a1aa" },
-    // { title: "tGray", name: "Gray", bg: "#d1d5db" },
-    // { title: "tSlate", name: "Slate", bg: "#cbd5e1" },
-    // { title: "tNeutral", name: "Neutral", bg: "#d4d4d4" },
+
     // { title: "tOrange", name: "Orange", bg: "#fdba74" },
     // { title: "tYellow", name: "Yellow", bg: "#fde047" },
     // { title: "tLime", name: "Lime", bg: "#bef264" },

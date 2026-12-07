@@ -76,10 +76,11 @@ module.exports = {
         k1On: "var(--color-pCol8)",
         k1Bor: "var(--color-pCol4)",
 
-        // HeadTape
+        // / HeadTape
         hTapeBg: "var(--color-pCol6)",
         hTapeOn: "var(--color-pCol0)",
         hTapeBgD: "#0f172a",
+        hTapeOnD: "var(--color-pCol0)",
 
         // Форми
         fOn: "var(--color-pCol8)",

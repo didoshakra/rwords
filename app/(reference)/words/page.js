@@ -36,6 +36,8 @@ import { incrementWordDownloads } from "@/app/actions/statsActions"
 import ImportTextModal from "@/app/components/modals/ImportTextModal"
 import StudyPlayer from "@/app/components/study/StudyPlayer"
 import { buildWordsExportText } from "@/lib/wordsCsv"
+import LangBar from "@/app/components/settings/LangBar"
+import { useSettings } from "@/lib/settings"
 
 // ExpandableField який рендерить textarea + кнопку ⛶ що відкриває ViewModal в режимі редагування.
 function ExpandableField({ id, label, value, onChange, placeholder, required }) {
@@ -155,7 +157,7 @@ function Modal({ open, onClose, children }) {
 //Для TableView
 const columns = [
   {
-    label: "Слова",
+    label: "Оригінал",
     accessor: "word",
     type: "text",
     width: 550,
@@ -214,9 +216,8 @@ export default function WordsPage() {
   //
   const [playList, setPlayList] = useState(null)
 
-  //   З налаштування
-  const fromLanguage = "uk"
-  const toLanguage = "en"
+  // Мови з налаштувань (/settings): fromLanguage = оригінал, toLanguage = переклад (коди на кшталт "uk", "en")
+  const { from: fromLanguage, to: toLanguage } = useSettings()
 
   useEffect(() => {
     loadWords()
@@ -429,13 +430,13 @@ export default function WordsPage() {
   const handleSubmit = (e) => {
     e.preventDefault()
     if (!user) return setMessage("Потрібна авторизація")
-    if (!word.trim() && !translation.trim()) return setMessage("Заповніть слово або переклад")
+    if (!word.trim() && !translation.trim()) return setMessage("Заповніть оригінал або переклад")
     if (!section_id) return setMessage("Оберіть секцію")
     if (!topic_id) return setMessage("Оберіть топік")
-        const base = word.trim() || translation.trim()
-        const wordCount = base.split(/\s+/).length
-        const resolvedGroupKey = group_key.trim() || (wordCount === 1 ? base : "")
-        const resolvedType = type || (wordCount === 1 ? "word" : /[.?!]$/.test(base) ? "sentence" : "phrase")
+    const base = word.trim() || translation.trim()
+    const wordCount = base.split(/\s+/).length
+    const resolvedGroupKey = group_key.trim() || (wordCount === 1 ? base : "")
+    const resolvedType = type || (wordCount === 1 ? "word" : /[.?!]$/.test(base) ? "sentence" : "phrase")
 
     const data = {
       word: word.trim(),
@@ -451,10 +452,10 @@ export default function WordsPage() {
       try {
         if (modal?.type === "edit") {
           await updateWord(id, data)
-          setMessage("Слово оновлено")
+          setMessage("Оригінал оновлено")
         } else {
           await createWord(data)
-          setMessage("Слово створено")
+          setMessage("Оригінал створено")
         }
         closeModal()
         loadWords()
@@ -778,6 +779,9 @@ export default function WordsPage() {
   }
   return (
     <main className="p-1 max-w-7xl mx-auto">
+      <div className="mb-1 flex justify-center">
+        <LangBar />
+      </div>
       <TableView
         data={words}
         dataLevel1={topics}
@@ -843,7 +847,7 @@ export default function WordsPage() {
               />
             </div>
           )}
-          <ExpandableField id="word" label="Слово" value={word} onChange={setWord} placeholder="Слово" />
+          <ExpandableField id="word" label="Оригінал" value={word} onChange={setWord} placeholder="Оригінал" />
           {/* Group Key — автозаповнення якщо порожньо */}
           <div>
             <label htmlFor="group_key" className="block font-medium mb-1">
@@ -1041,10 +1045,10 @@ export default function WordsPage() {
         toggle={
           dialogConfig.type === "translate"
             ? {
-                label: "Напрямок перекладу (лише цей раз)",
+                label: `Напрямок перекладу (лише цей раз): ${fromLanguage} → ${toLanguage}`,
                 options: [
-                  { value: false, label: "word → translate" },
-                  { value: true, label: "translate → word" },
+                  { value: false, label: `Оригінал → Переклад (${fromLanguage} → ${toLanguage})` },
+                  { value: true, label: `Переклад → Оригінал (${toLanguage} → ${fromLanguage})` },
                 ],
                 value: !!dialogConfig.revers,
                 onChange: (v) => openTranslateDialog(pendingWords || dialogConfig.allWords, v),

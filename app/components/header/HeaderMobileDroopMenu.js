@@ -36,7 +36,7 @@ const HeaderMobileDroopMenu = () => {
   }
 
   return (
-    <div ref={ref_HeaderMobileDroopMenu} className="relative m-0 items-center p-0 md:hidden">
+    <div ref={ref_HeaderMobileDroopMenu} className="relative m-0 items-center p-0 ">
       <button
         className="flex items-center justify-center rounded-full p-1 transition-colors hover:bg-hBgHov dark:hover:bg-hBgHovD"
         onClick={onSetingMenu}
