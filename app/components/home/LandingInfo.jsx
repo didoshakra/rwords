@@ -1,4 +1,6 @@
 // LandingInfo.jsx
+
+import Image from "next/image"
 import { BookOpen, Layers, Headphones, FileSpreadsheet, Languages, Brain } from "lucide-react"
 
 const features = [
@@ -42,22 +44,29 @@ const features = [
 
 const LandingInfo = () => {
   return (
-    <section className="px-4 py-16 sm:py-20 bg-pBg dark:bg-pBgD text-pOn dark:text-pOnD">
+    <section className="relative isolate overflow-hidden bg-pBg px-4 py-16 text-pOn dark:bg-pBgD dark:text-pOnD sm:py-20">
+      {/* Фон секції */}
+      <div className="pointer-events-none absolute inset-0 -z-20">
+        {/* <Image src="/images/home/GeFon2.jpeg" alt="" fill sizes="100vw" className="object-cover opacity-50" /> */}
+        {/* <Image src="/images/home/GeFon1.jpeg" alt="" fill sizes="100vw" className="object-cover opacity-50" /> */}
+        <Image src="/images/home/GemСontinentsFon.png" alt="" fill sizes="100vw" className="object-cover opacity-50" />
+      </div>
+
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-pBg/80 dark:bg-pBgD/90" />
+
       <div className="mx-auto max-w-6xl">
-        {/* Заголовок */}
         <div className="mx-auto mb-12 max-w-2xl text-center">
           <span className="mb-4 inline-block rounded-full bg-hTapeBg px-4 py-2 text-sm font-semibold text-hTapeOn">
             МОЖЛИВОСТІ RWORDS
           </span>
 
-          <h2 className="mb-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-h1On">Усе для твого словника</h2>
+          <h2 className="mb-4 text-3xl font-extrabold tracking-tight text-h1On sm:text-4xl">Усе для твого словника</h2>
 
-          <p className="text-base sm:text-lg leading-relaxed">
+          <p className="text-base leading-relaxed sm:text-lg">
             Створюй, організовуй та вивчай слова у власному темпі. RWords допоможе зробити навчання зручним і цікавим.
           </p>
         </div>
 
-        {/* Картки */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((item) => {
             const Icon = item.icon
@@ -65,22 +74,15 @@ const LandingInfo = () => {
             return (
               <div
                 key={item.id}
-                className="
-                  group rounded-2xl border border-kBor dark:border-hBorderD
-                  bg-kBg dark:bg-pBg1D
-                  p-6 shadow-sm
-                  transition-all duration-300
-                  hover:-translate-y-1 hover:shadow-lg
-                "
+                className="group rounded-2xl border border-kBor bg-kBg/95 p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-hBorderD dark:bg-pBg1D/95"
               >
-                {/* Іконка */}
-                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-bt1Bg text-bt1On transition-all duration-300 group-hover:bg-bt1BgHov group-hover:text-bt1On">
+                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-bt1Bg text-bt1On transition-all duration-300 group-hover:bg-bt1BgHov">
                   <Icon size={30} strokeWidth={1.8} />
                 </div>
 
                 <h3 className="mb-3 text-lg font-bold text-h3On dark:text-h3OnD">{item.title}</h3>
 
-                <p className="text-sm sm:text-base leading-relaxed">{item.desc}</p>
+                <p className="text-sm leading-relaxed sm:text-base">{item.desc}</p>
               </div>
             )
           })}
