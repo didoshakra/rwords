@@ -10,13 +10,24 @@ export default function WordsHome() {
         text-pOn dark:text-pOnD"
     >
       {/* Фон на всю секцію */}
+      {/* Фонове зображення для мобільних */}
+      <Image
+        src="/images/home/GemHome1_9-16.jpeg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="absolute inset-0 -z-20 object-cover md:hidden"
+      />
+
+      {/* Фонове зображення для комп'ютерів */}
       <Image
         src="/images/home/GemHome1.jpeg"
         alt=""
         fill
         priority
         sizes="100vw"
-        className="absolute inset-0 -z-20 object-cover object-[right_center] md:object-center"
+        className="absolute inset-0 -z-20 hidden object-cover object-center md:block"
       />
 
       {/* Загальне приглушення фону */}
