@@ -9,7 +9,7 @@ const HeaderTape = ({ stats }) => {
   const { isFromApp } = useAuth()
 
   return (
-    <div className="flex min-h-[72px] w-full flex-col justify-center gap-1 bg-hTapeBg px-2 py-1 text-sm text-hTapeOn dark:bg-hTapeBgD dark:text-hTapeOn md:h-6 md:min-h-0 md:flex-row md:items-center md:justify-between md:gap-2 md:py-0">
+    <div className="flex min-h-[50px] w-full flex-col justify-center gap-1 bg-hTapeBg px-2 py-1 text-sm text-hTapeOn dark:bg-hTapeBgD dark:text-hTapeOn md:h-6 md:min-h-0 md:flex-row md:items-center md:justify-between md:gap-2 md:py-0">
       {/* Телефон */}
       <div className="flex items-center justify-between">
         <a className="flex items-center justify-start gap-1 text-xs" href="tel:+380503739048">
