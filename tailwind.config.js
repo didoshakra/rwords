@@ -61,9 +61,9 @@ module.exports = {
         pOnD: "var(--color-pCol3)",
 
         // Напівпрозорий фон панелей
-        pPanelBg: "color-mix(in srgb, var(--color-pCol1) 80%, transparent)",
+        pPanelBg: "color-mix(in srgb, var(--color-pCol2) 80%, transparent)",
         pPanelBgD: "color-mix(in srgb, var(--color-pBgD) 80%, transparent)",
-        pPanelSoftBg: "color-mix(in srgb, var(--color-pCol1) 30%, transparent)",
+        pPanelSoftBg: "color-mix(in srgb, var(--color-pCol2) 30%, transparent)",
         pPanelSoftBgD: "color-mix(in srgb, var(--color-pBgD) 30%, transparent)",
 
         // Сторінка 1
