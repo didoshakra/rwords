@@ -7,7 +7,7 @@
 import "@/styles/themes/tSlateTeal.css"
 import "@/styles/themes/tNavy.css"
 import "@/styles/themes/tGraphite.css"
-import "@/styles/themes/tOlive.css" 
+import "@/styles/themes/tOlive.css"
 import "@/styles/themes/tIndigo.css";
 import "@/styles/themes/tPink.css";
 import "@/styles/themes/tGreen.css";
@@ -37,6 +37,7 @@ import SiteFooter from "./components/header/SiteFooter"
 import HeaderTape from "./components/header/HeaderTape"
 import { getStats } from "@/app/actions/statsActions"
 import { defaultMetadata } from "@/lib/seoConfig"
+import TravelSection from "./components/header/TravelSection"
 
 export const metadata = defaultMetadata
 
@@ -55,7 +56,7 @@ export default async function RootLayout({ children }) {
 
   return (
     // <html lang="en" className="light">
-        <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body suppressHydrationWarning className={`${inter.className} bg-pBg dark:bg-pBgD`}>
         {/* Передаємо прапорець isFromApp у Providers */}
         <Providers isFromApp={isFromApp}>
@@ -65,6 +66,7 @@ export default async function RootLayout({ children }) {
           {/* Головний контейнер */}
           <div className=" overflow-hidden">{children}</div>
           {/* <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">{children}</main> */}
+          <TravelSection />
           <SiteFooter />
         </Providers>
       </body>

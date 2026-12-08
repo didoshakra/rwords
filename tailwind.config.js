@@ -3,7 +3,7 @@ module.exports = {
   darkMode: "class",
 
   content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}", 
+    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
@@ -56,9 +56,15 @@ module.exports = {
 
         // Сторінка
         pBg: "var(--color-pCol1)",
-        pBgD: "#334155",
+        pBgD: "var(--color-pBgD)",
         pOn: "var(--color-pCol8)",
         pOnD: "var(--color-pCol3)",
+
+        // Напівпрозорий фон панелей
+        pPanelBg: "color-mix(in srgb, var(--color-pCol1) 80%, transparent)",
+        pPanelBgD: "color-mix(in srgb, var(--color-pBgD) 80%, transparent)",
+        pPanelSoftBg: "color-mix(in srgb, var(--color-pCol1) 30%, transparent)",
+        pPanelSoftBgD: "color-mix(in srgb, var(--color-pBgD) 30%, transparent)",
 
         // Сторінка 1
         pBg1: "var(--color-pCol2)",
@@ -98,7 +104,7 @@ module.exports = {
         // Заголовки
         hOn: "var(--color-pCol8)",
         hOnD: "var(--color-pCol2)",
-        hOnHov: "var(--color-pCol6)",
+        hOnHov: "var(--color-pCol7)",
         hOnHovD: "var(--color-pCol3)",
 
         hBg: "var(--color-pCol3)",
@@ -112,8 +118,8 @@ module.exports = {
         h1On: "var(--color-pCol10)",
         h1OnD: "var(--color-pCol10)",
 
-        h2On: "var(--color-pCol11)",
-        h2OnD: "var(--color-pCol11)",
+        h2On: "var(--color-pCol12)",
+        h2OnD: "var(--color-pCol12)",
 
         h3On: "var(--color-pCol9)",
         h3OnD: "var(--color-pCol1)",
@@ -214,7 +220,14 @@ module.exports = {
   },
 
   plugins: [
-    function ({ addUtilities }) {
+    function ({ addBase, addUtilities }) {
+      // Базові змінні теми
+      addBase({
+        ":root": {
+          "--color-pBgD": "#334155",
+        },
+      })
+
       addUtilities(
         {
           ".bg-focus-important": {

@@ -55,12 +55,15 @@ const LandingInfo = () => {
       <div className="pointer-events-none absolute inset-0 -z-10 bg-pBg/80 dark:bg-pBgD/90" />
 
       <div className="mx-auto max-w-6xl">
-        <div className="mx-auto mb-12 max-w-2xl text-center">
-          <span className="mb-4 inline-block rounded-full bg-hTapeBg px-4 py-2 text-sm font-semibold text-hTapeOn">
+        {/* Заголовок секції */}
+        <div className="mx-auto mb-12 max-w-2xl rounded-2xl border border-kBor bg-pPanelSoftBg px-6 py-7 text-center shadow-sm dark:border-hBorderD dark:bg-pPanelSoftBgD">
+          <span className="mb-4 inline-block rounded-full border border-kBor bg-pPanelBg px-4 py-2 text-sm font-semibold text-h1On dark:border-hBorderD dark:bg-pPanelBgD dark:text-h1OnD">
             МОЖЛИВОСТІ RWORDS
           </span>
 
-          <h2 className="mb-4 text-3xl font-extrabold tracking-tight text-h1On sm:text-4xl">Усе для твого словника</h2>
+          <h2 className="mb-4 text-3xl font-extrabold tracking-tight text-h1On dark:text-h1OnD sm:text-4xl">
+            Усе для твого словника
+          </h2>
 
           <p className="text-base leading-relaxed sm:text-lg">
             Створюй, організовуй та вивчай слова у власному темпі. RWords допоможе зробити навчання зручним і цікавим.
@@ -74,7 +77,7 @@ const LandingInfo = () => {
             return (
               <div
                 key={item.id}
-                className="group rounded-2xl border border-kBor bg-kBg/95 p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-hBorderD dark:bg-pBg1D/95"
+                className="group rounded-2xl border border-kBor bg-pPanelBg p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-hBorderD dark:bg-pPanelBgD"
               >
                 <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-bt1Bg text-bt1On transition-all duration-300 group-hover:bg-bt1BgHov">
                   <Icon size={30} strokeWidth={1.8} />

@@ -1,3 +1,5 @@
+//SiteFooter.jsx
+
 "use client"
 
 import Image from "next/image"
@@ -5,46 +7,29 @@ import Image from "next/image"
 const SiteFooter = () => {
   const year = new Date().getFullYear()
 
- const panelStyle = "rounded-2xl border border-kBor dark:border-hBorderD p-6 shadow-sm"
+  const panelStyle = "rounded-2xl border border-kBor dark:border-hBorderD p-6 shadow-sm bg-pPanelBg dark:bg-pPanelBgD"
 
   const linkStyle = "text-hOn dark:text-hOnD transition-colors hover:text-h1On dark:hover:text-h1OnD"
 
   return (
-    <footer className="relative isolate mt-10 overflow-hidden border-t border-kBor dark:border-hBorderD text-pOn dark:text-pOnD">
+    <footer className="relative isolate overflow-hidden border-t border-kBor dark:border-hBorderD text-pOn dark:text-pOnD">
       {/* Фонове зображення */}
       <div className="pointer-events-none absolute inset-0 -z-20">
         <Image src="/images/home/GemHome1.jpeg" alt="" fill sizes="100vw" className="object-cover object-center" />
-        {/* <Image
-          src="/images/home/GemAerostatsFon.png"
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-cover object-center"
-        /> */}
       </div>
 
       {/* Основні блоки */}
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 py-10 md:grid-cols-3">
         {/* Logo / Brand */}
-        <div
-          className={panelStyle}
-          style={{
-            backgroundColor: "color-mix(in srgb, var(--color-pCol1) 90%, transparent)",
-          }}
-        >
-          <h2 className="mb-3 text-2xl font-bold text-h1On dark:text-h1OnD">RWords</h2>
+        <div className={panelStyle}>
+          <h2 className="mb-3 text-2xl font-bold text-h2On dark:text-h2OnD">RWords</h2>
           <p className="max-w-xs text-sm leading-relaxed">
             Застосунок для вивчення слів з голосовим керуванням, персональними словниками і оцінкою знань.
           </p>
         </div>
 
         {/* Контакти */}
-        <div
-          className={panelStyle}
-          style={{
-            backgroundColor: "color-mix(in srgb, var(--color-pCol1) 90%, transparent)",
-          }}
-        >
+        <div className={panelStyle}>
           <h3 className="mb-4 text-lg font-semibold text-h3On dark:text-h3OnD">Контакти</h3>
 
           <ul className="space-y-3 text-sm">
@@ -65,12 +50,7 @@ const SiteFooter = () => {
         </div>
 
         {/* Соцмережі */}
-        <div
-          className={panelStyle}
-          style={{
-            backgroundColor: "color-mix(in srgb, var(--color-pCol1) 90%, transparent)",
-          }}
-        >
+        <div className={panelStyle}>
           <h3 className="mb-5 text-lg font-semibold text-h3On dark:text-h3OnD">Я в соцмережах</h3>
 
           <ul className="flex items-center gap-5">
@@ -95,8 +75,8 @@ const SiteFooter = () => {
                 href="https://www.facebook.com/profile.php?id=100004339204236"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={linkStyle}
                 title="Facebook"
+                className={linkStyle}
               >
                 <svg
                   className="h-6 w-6"
@@ -142,12 +122,7 @@ const SiteFooter = () => {
       </div>
 
       {/* Нижній рядок */}
-      <div
-        className="mx-auto mb-5 flex max-w-6xl flex-wrap items-center justify-center gap-1 rounded-2xl border border-kBor bg-pBg/50 px-4 py-4 text-center text-sm shadow-sm dark:border-hBorderD dark:bg-pBgD/50"
-        style={{
-          backgroundColor: "color-mix(in srgb, var(--color-pCol1) 80%, transparent)",
-        }}
-      >
+      <div className="mx-auto mb-5 flex max-w-6xl flex-wrap items-center justify-center gap-1 rounded-2xl border border-kBor px-4 py-4 text-center text-sm shadow-sm dark:border-hBorderD bg-pPanelBg dark:bg-pPanelBgD">
         <span>© {year} RWords. Усі права захищено.</span>
 
         <span className="inline-flex items-center gap-1 px-1">
