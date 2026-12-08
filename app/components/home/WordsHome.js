@@ -16,7 +16,7 @@ export default function WordsHome() {
         fill
         priority
         sizes="100vw"
-        className="absolute inset-0 -z-20 object-cover object-center"
+        className="absolute inset-0 -z-20 object-cover object-[right_center] md:object-center"
       />
 
       {/* Загальне приглушення фону */}
