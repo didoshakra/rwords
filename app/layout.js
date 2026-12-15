@@ -63,9 +63,9 @@ export default async function RootLayout({ children }) {
           {/* <HeaderTapeWrapper /> */}
           <HeaderTape stats={stats} />
           <Header />
-        
+
           {/* Головний контейнер */}
-          <div className=" overflow-hidden">{children}</div>
+          <div>{children}</div>
           {/* <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">{children}</main> */}
           <SiteFooter />
         </Providers>
