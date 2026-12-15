@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { Languages } from "lucide-react"
 
+
 export default function WordsHome() {
   return (
     <section
@@ -19,7 +20,6 @@ export default function WordsHome() {
         sizes="100vw"
         className="absolute inset-0 -z-20 object-cover md:hidden"
       />
-
       {/* Фонове зображення для комп'ютерів */}
       <Image
         src="/images/home/GemHome1.jpeg"
@@ -29,13 +29,11 @@ export default function WordsHome() {
         sizes="100vw"
         className="absolute inset-0 -z-20 hidden object-cover object-center md:block"
       />
-
       {/* Загальне приглушення фону */}
       <div
         className="absolute inset-0 -z-10
           bg-pBg/45 dark:bg-pBgD/60"
       />
-
       {/* Легше читати текст у лівій частині */}
       <div
         className="absolute inset-y-0 left-0 -z-10 w-full md:w-3/4
@@ -43,7 +41,6 @@ export default function WordsHome() {
           from-pBg/75 via-pBg/40 to-transparent
           dark:from-pBgD/85 dark:via-pBgD/55 dark:to-transparent"
       />
-
       <div className="relative mx-auto max-w-7xl px-4 py-20 md:py-28">
         <div className="max-w-2xl">
           <div
@@ -102,6 +99,8 @@ export default function WordsHome() {
           </div>
         </div>
       </div>
+
+
     </section>
   )
 }

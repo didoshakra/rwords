@@ -10,7 +10,7 @@ html[data-theme="tCyan"] {
   --color-pCol7: #0e7490;
   --color-pCol8: #155e75;
   --color-pCol9: #164e63;
-  --color-pCol10: #e11d48; /* rose-600 */
-  --color-pCol11: #f59e0b; /* amber-500 */
-  --color-pCol12: #99f6e4; /* teal-200 — легкий споріднений фон */
+  --color-pCol10: #be123c; /* rose-700 */
+  --color-pCol11: #92400e; /* amber-800 */
+  --color-pCol12: #99f6e4; /* без змін */
 }

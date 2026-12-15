@@ -10,7 +10,7 @@ html[data-theme="tRose"] {
   --color-pCol7: #be123c;
   --color-pCol8: #9f1239;
   --color-pCol9: #881337;
-  --color-pCol10: #0ea5e9; /* sky-500 */
-  --color-pCol11: #22c55e; /* green-500 */
-  --color-pCol12: #fbcfe8; /* pink-200 — легкий споріднений фон */
+  --color-pCol10: #0369a1; /* sky-700 */
+  --color-pCol11: #166534; /* green-800 */
+  --color-pCol12: #fbcfe8; /* без змін */
 }

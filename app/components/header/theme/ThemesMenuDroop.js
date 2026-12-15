@@ -54,7 +54,6 @@ const ThemesMenuDroop = ({
     // Холодні кольори
     { title: "tZinc", name: "Zinc", bg: "#a1a1aa" },
     // { title: "tGray", name: "Gray", bg: "#d1d5db" },
-    // { title: "tSlate", name: "Slate", bg: "#cbd5e1" },
     // { title: "tNeutral", name: "Neutral", bg: "#d4d4d4" },
     // Теплі кольори
     { title: "tRed", name: "Red", bg: "#ef4444" },
@@ -65,7 +64,6 @@ const ThemesMenuDroop = ({
     { title: "tEmerald", name: "Emerald", bg: "#34d399" },
     { title: "tTeal", name: "Teal", bg: "#2dd4bf" },
     { title: "tCyan", name: "Cyan", bg: "#22d3ee" },
-
     // Сині та фіолетові
     { title: "tBlue", name: "Blue", bg: "#60a5fa" },
     { title: "tIndigo", name: "Indigo", bg: "#818cf8" },

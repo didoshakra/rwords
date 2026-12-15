@@ -10,7 +10,7 @@ html[data-theme="tZinc"] {
   --color-pCol7: #3f3f46;
   --color-pCol8: #27272a;
   --color-pCol9: #18181b;
-  --color-pCol10: #2563eb; /* blue-600 */
-  --color-pCol11: #d97706; /* amber-600 */
-  --color-pCol12: #e5e7eb; /* gray-200 — легкий споріднений фон */
+  --color-pCol10: #b45309; /* blue-700 */
+  --color-pCol11: #1d4ed8; /* amber-700 */
+  --color-pCol12: #e5e7eb; /* без змін */
 }

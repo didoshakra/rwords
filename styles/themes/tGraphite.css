@@ -10,7 +10,7 @@ html[data-theme="tGraphite"] {
   --color-pCol7: #3d4652;
   --color-pCol8: #2c3440;
   --color-pCol9: #1c232d;
-  --color-pCol10: #2563eb; /* blue-600 */
-  --color-pCol11: #0d9488; /* teal-600 */
-  --color-pCol12: #dbeafe; /* blue-100 */
+  --color-pCol10: #1d4ed8; /* blue-700 */
+  --color-pCol11: #115e59; /* teal-800 */
+  --color-pCol12: #dbeafe; /* без змін */
 }
