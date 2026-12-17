@@ -1,68 +1,74 @@
 // components/header/drawer/DrawerDroop.js
-
 import Image from "next/image"
 import Link from "next/link"
 import DrawerHeaderMenuDroop from "./DrawerHeaderMenuDroop"
-import DrawerSocialMenuDroop from "@/app/components/header/drawer/DrawerSocialMenuDroop"
-import DrawerExtendedMenuDroop from "@/app/components/header/drawer/DrawerExtendedMenuDroop"
-//***************************************************************** */
+import DrawerSocialMenuDroop from "./DrawerSocialMenuDroop"
+import DrawerExtendedMenuDroop from "./DrawerExtendedMenuDroop"
+
 export default function DrawerDroop({ drawerOpen, setDrawerOpen }) {
-  //
+  const closeDrawer = () => setDrawerOpen(false)
+
   return (
-    <div
-      //Виїжджає Зправа
-      //   className={`fixed right-0 top-0 z-20 flex h-full w-[35vw] flex-col overflow-y-scroll  bg-drawDropMenuBg dark:bg-headMenuBgDark ${
-      //     drawerOpen ? "translate-x-0" : "translate-x-full"
-      //   } duration-300 ease-in-out `}
-      //Виїжджає Зліва
-      className={`top-50 fixed -left-[100vw] z-20 flex h-full w-[100vw] flex-col overflow-y-scroll bg-drawDropMenuBg dark:bg-drawDropMenuBgD  md:-left-[30vw] md:w-[30vw] ${
-        drawerOpen ? "translate-x-full" : "translate-x-0"
-      } duration-500 ease-in-out `}
+    <aside
+      className={`
+        fixed inset-y-0 left-0 z-20
+        flex h-dvh w-[min(88vw,380px)] flex-col
+        overflow-y-auto overscroll-contain
+        border-r border-drawDropHr
+        bg-drawDropMenuBg text-hOn shadow-2xl
+        dark:border-drawDropHrD dark:bg-drawDropMenuBgD dark:text-hOnD
+        transition-transform duration-300 ease-in-out
+        ${drawerOpen ? "translate-x-0" : "-translate-x-full"}
+      `}
+      aria-hidden={!drawerOpen}
     >
-      {/* <div className="w-full/5 fixed inset-0 z-20 flex max-h-[600px] max-w-[300px] flex-col overflow-y-scroll bg-drawerDropMenuBg transition-transform duration-200 ease-out dark:bg-drawDropMenuBgD"> */}
       {/* Шапка */}
-      <div className="flex h-20 items-center justify-between gap-1">
-        <div className="flex items-center justify-between gap-2 pl-1" onClick={(e) => setDrawerOpen(false)}>
-          <Link href="/">
-            <Image title="rwo" width={70} height={70} src="/images/home/sun_man_mount-380-RA-Algerian.png" alt="logo" />
-          </Link>
-          <Link
-            href="/"
-            className="justify-begin  flex items-center px-4 text-2xl font-bold italic text-hOn  dark:text-hOnD md:text-2xl"
-            title="RWORDS"
-          >
-            RWords
-          </Link>
-        </div>
-        <div onClick={(e) => setDrawerOpen(false)} className="pr-2">
-          {/* <IconCancel */}
+      <div className="flex h-20 shrink-0 items-center justify-between px-4">
+        <Link href="/" onClick={closeDrawer} className="flex items-center gap-3">
+          <Image
+            title="RWords"
+            width={52}
+            height={52}
+            src="/images/home/sun_man_mount-380-RA-Algerian.png"
+            alt="RWords"
+          />
+          <span className="text-2xl font-bold italic text-hOn dark:text-hOnD">RWords</span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={closeDrawer}
+          className="flex h-10 w-10 items-center justify-center rounded-full
+                     transition-colors hover:bg-hBgHov dark:hover:bg-hBgHovD"
+          aria-label="Закрити меню"
+        >
           <svg
             className="h-6 w-6 text-hOn dark:text-hOnD"
-            width="24"
-            height="24"
             viewBox="0 0 24 24"
-            strokeWidth="2"
-            stroke="currentColor"
             fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
             strokeLinecap="round"
-            strokeLinejoin="round"
           >
-            {" "}
-            <path stroke="none" d="M0 0h24v24H0z" /> <line x1="18" y1="6" x2="6" y2="18" />{" "}
-            <line x1="6" y1="6" x2="18" y2="18" />
+            <path d="M18 6 6 18M6 6l12 12" />
           </svg>
-        </div>
+        </button>
       </div>
-      {/* --- Список меню --<hr Divider/Роздільник-------------------------------- */}
-      <hr className="h-0.5 min-w-full mt-2 bg-drawDropHr dark:bg-drawDropHrD" />
+
+      <div className="mx-4 border-t border-drawDropHr dark:border-drawDropHrD" />
+
+      {/* Головне меню */}
       <DrawerHeaderMenuDroop setDrawerOpen={setDrawerOpen} />
-      {/* ----------------------------------------------------------- */}
-      <hr className="h-0.5 min-w-full bg-drawDropHr dark:bg-drawDropHrD" />
+
+      <div className="mx-4 border-t border-drawDropHr dark:border-drawDropHrD" />
+
+      {/* Розширене меню */}
       <DrawerExtendedMenuDroop setDrawerOpen={setDrawerOpen} />
-      {/* ----------------------------------------------------------- */}
-      <hr className="h-0.5 min-w-full bg-drawDropHr dark:bg-drawDropHrD" />
-      {/* ----------------------------------------------------------- */}
+
+      <div className="mx-4 border-t border-drawDropHr dark:border-drawDropHrD" />
+
+      {/* Контакти */}
       <DrawerSocialMenuDroop />
-    </div>
+    </aside>
   )
 }

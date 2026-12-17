@@ -1,110 +1,103 @@
+// app/components/MultiLevelMenu.js
 "use client"
-import React, { useState, useRef, useEffect } from "react"
+
+import { useState } from "react"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
 import { useDatabase } from "@/app/context/DatabaseContext"
 import { useAuth } from "@/app/context/AuthContext"
 
-const MenuItem = ({ item, depth = 0, setDrawerOpen, isRowFirst, menuStyle, onClose }) => {
+const MenuItem = ({ item, depth = 0, setDrawerOpen, isRowFirst, menuStyle }) => {
   const { isDatabaseReady } = useDatabase()
   const { isFromApp } = useAuth()
   const { data: session } = useSession()
-  const user = session?.user
   const [open, setOpen] = useState(false)
-  const ref = useRef()
-
-  useEffect(() => {
-    const handler = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener("mousedown", handler)
-    return () => document.removeEventListener("mousedown", handler)
-  }, [])
 
   if (item.roles) {
+    const user = session?.user
     const hasAccess = isFromApp ? item.roles.includes("user") : user ? item.roles.includes(user.role) : !isDatabaseReady
+
     if (!hasAccess) return null
   }
 
-  const hasSubmenu = item.submenu && item.submenu.length > 0
-  const layoutClass = depth === 0 && isRowFirst ? "flex items-center gap-4 px-2" : "py-1"
+  const hasSubmenu = Boolean(item.submenu?.length)
+  const isRoot = depth === 0
 
-  const closeAll = () => {
-    setOpen(false)
-    onClose?.()
-  }
+  const closeDrawer = () => setDrawerOpen?.(false)
+
+  const itemClass = `
+    flex min-h-10 w-full items-center justify-between gap-2
+    rounded-lg px-3 py-2 text-left transition-colors
+    ${
+      isRoot
+        ? `${menuStyle.top?.item || ""} ${menuStyle.top?.itemHover || ""}`
+        : `font-medium text-level${depth % 4}
+           hover:bg-hBgHov hover:text-hOnHov
+           dark:hover:bg-hBgHovD dark:hover:text-hOnHovD`
+    }
+  `
+
+  const arrow = (
+    <svg
+      className={`h-5 w-5 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  )
 
   return (
-    <li ref={ref} className={`${layoutClass} relative px-2`}>
-      <div
-        // className={`flex items-center cursor-pointer font-semibold hover:text-levelHover text-level${depth % 6} dark:text-hOnD`}
-        className={`flex items-center cursor-pointer  ${
-        //   depth === 0 && isRowFirst
-          depth === 0
-            ? `${menuStyle.top.item} ${menuStyle.top.itemHover}`
-            : `font-semibold hover:font-bold hover:text-levelHover text-level${depth % 4}`
-        }`}
-        onClick={() => {
-          if (hasSubmenu) setOpen((p) => !p)
-          else {
-            setDrawerOpen?.(false)
-            onClose?.()
-          }
-        }}
-      >
+    <li className="relative list-none">
+      <div className={itemClass}>
         {item.url ? (
-          <Link
-            href={item.url}
-            className="no-underline"
-            onClick={() => {
-              setDrawerOpen?.(false)
-              closeAll()
-            }}
-          >
+          <Link href={item.url} className="min-w-0 flex-1 no-underline" onClick={closeDrawer}>
             {item.title}
           </Link>
         ) : (
-          <span>{item.title}</span>
+          <button
+            type="button"
+            className="min-w-0 flex-1 text-left"
+            onClick={() => {
+              if (hasSubmenu) setOpen((prev) => !prev)
+            }}
+          >
+            {item.title}
+          </button>
         )}
 
         {hasSubmenu && (
-          <span className="ml-1">
-            {open ? (
-              <svg className="h-6 w-6" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-                <polyline points="6 15 12 9 18 15" />
-              </svg>
-            ) : (
-              <svg className="h-6 w-6" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            )}
-          </span>
+          <button
+            type="button"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md
+                       hover:bg-hBgHov dark:hover:bg-hBgHovD"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-label={open ? "Згорнути підменю" : "Розгорнути підменю"}
+            aria-expanded={open}
+          >
+            {arrow}
+          </button>
         )}
       </div>
 
-      {hasSubmenu && (
+      {hasSubmenu && open && (
         <ul
-          className={`absolute z-50 bg-levelBg${
-            (depth + 1) % 6
-          } rounded-md shadow-lg border border-gray-200 dark:border-gray-700 mt-1 ${open ? "block" : "hidden"}`}
-          style={{
-            left: 0,
-            top: "80%",
-            width: "max-content",
-            maxWidth: 350,
-            marginLeft: "5px",
-          }}
+          className={
+            isRowFirst
+              ? "absolute left-0 top-full z-50 mt-1 min-w-max max-w-[350px] rounded-lg border border-gray-200 bg-levelBg0 p-1 shadow-lg dark:border-gray-700"
+              : "ml-4 mt-1 space-y-1 border-l-2 border-drawDropHr pl-2 dark:border-drawDropHrD"
+          }
         >
-          {item.submenu.map((sub, idx) => (
+          {item.submenu.map((sub) => (
             <MenuItem
-              key={`${depth}-${idx}-${sub.title}`}
+              key={`${depth}-${sub.id}-${sub.title}`}
               item={sub}
               depth={depth + 1}
               setDrawerOpen={setDrawerOpen}
               isRowFirst={isRowFirst}
-              onClose={closeAll}
+              menuStyle={menuStyle}
             />
           ))}
         </ul>
@@ -113,12 +106,12 @@ const MenuItem = ({ item, depth = 0, setDrawerOpen, isRowFirst, menuStyle, onClo
   )
 }
 
-const MultiLevelMenu = ({ items, setDrawerOpen, isRowFirst = false, menuStyle = {} }) => {
+export default function MultiLevelMenu({ items, setDrawerOpen, isRowFirst = false, menuStyle = {} }) {
   return (
-    <ul className={`${isRowFirst ? "flex space-x-4" : "flex flex-col"}`}>
-      {items.map((item, index) => (
+    <ul className={isRowFirst ? "flex items-center gap-4" : "flex flex-col gap-1"}>
+      {items.map((item) => (
         <MenuItem
-          key={`menu-${index}`}
+          key={`menu-${item.id}-${item.title}`}
           item={item}
           depth={0}
           setDrawerOpen={setDrawerOpen}
@@ -129,5 +122,3 @@ const MultiLevelMenu = ({ items, setDrawerOpen, isRowFirst = false, menuStyle = 
     </ul>
   )
 }
-
-export default MultiLevelMenu

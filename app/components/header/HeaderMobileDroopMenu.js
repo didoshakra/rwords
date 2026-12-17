@@ -8,7 +8,7 @@
 "use client"
 import { useState, useRef, useEffect } from "react"
 import UserSwitcher from "./user/UserSwitcher"
-import HeaderThemesDroopMenu from "./theme/HeaderThemesDroopMenu"
+import ThemesDropdown from "./theme/ThemesDropdown"
 
 const HeaderMobileDroopMenu = () => {
   const [mobileDroopMenu, setMobileDroopMenu] = useState(false)
@@ -80,7 +80,7 @@ const HeaderMobileDroopMenu = () => {
           className={`m-0 w-[150px] rounded-lg  border border-hBorder bg-hBg p-1 text-base font-medium drop-shadow-md dark:border-hBorderD dark:bg-hBgD`}
         >
           <li className="dark:text-hTex flex w-full list-none  items-center text-hOn  hover:bg-hBgHov  hover:text-hOnHov dark:hover:bg-hBgHovD dark:hover:text-hOnHovD">
-            <HeaderThemesDroopMenu setMobileDroopMenu={setMobileDroopMenu} />
+            <ThemesDropdown onClose={setMobileDroopMenu} />
           </li>
           {/* Випадаюче меню User */}
           <li className="dark:text-hTex flex w-full list-none  items-center text-hOn  hover:bg-hBgHov  hover:text-hOnHov dark:hover:bg-hBgHovD dark:hover:text-hOnHovD">

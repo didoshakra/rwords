@@ -4,7 +4,7 @@
 // import ThemeSwitcher from "./ThemeSwitcher"
 import UserSwitcher from "./user/UserSwitcher.js"
 import HeaderMobileDroopMenu from "./HeaderMobileDroopMenu.js"
-import HeaderThemesDroopMenu from "./theme/HeaderThemesMenuButton.js"
+import ThemesDropdown from "./theme/ThemesDropdown.js"
 
 const HeaderMenuRight = () => {
   return (
@@ -15,7 +15,7 @@ const HeaderMenuRight = () => {
         {/* User */}
         <UserSwitcher />
         {/*Всі теми */}
-        <HeaderThemesDroopMenu />
+        <ThemesDropdown />
       </div>
       {/* Випадаюче меню Seting(мобільне) */}
       <div className="flex items-center lg:hidden">

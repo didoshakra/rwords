@@ -175,7 +175,7 @@ export default function BlogPage() {
         {message && (
           <div
             className="mb-5 rounded-xl px-4 py-3
-            bg-kBg dark:bg-kBg
+            bg-kBg dark:bg-pBgD
             border border-kBor dark:border-kBor
             text-sm"
           >
@@ -187,7 +187,7 @@ export default function BlogPage() {
         {posts.length === 0 && (
           <div
             className="rounded-2xl border border-kBor dark:border-kBor
-            bg-kBg dark:bg-kBg p-8 text-center"
+            bg-kBg dark:bg-pBgD p-8 text-center"
           >
             <p className="font-medium">Поки що немає публікацій</p>
             <p className="mt-2 text-sm opacity-60">Тут з'являтимуться нові записи блогу.</p>
@@ -200,7 +200,7 @@ export default function BlogPage() {
             <li
               key={post.id}
               className="rounded-2xl border border-kBor dark:border-kBor
-                bg-kBg dark:bg-kBg
+                bg-kBg dark:bg-pBgD
                 p-4 sm:p-5
                 hover:shadow-md transition-shadow"
             >

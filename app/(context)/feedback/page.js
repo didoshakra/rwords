@@ -89,7 +89,7 @@ export default function FeedbackPage() {
           <section
             className="mb-10 rounded-2xl border
             border-kBor dark:border-kBor
-            bg-kBg dark:bg-kBg p-4 sm:p-6"
+            bg-kBg dark:bg-pBgD p-4 sm:p-6"
           >
             <h2 className="text-xl font-semibold mb-5">Написати відгук</h2>
 
@@ -144,7 +144,7 @@ export default function FeedbackPage() {
           <div
             className="mb-10 rounded-2xl border
             border-kBor dark:border-kBor
-            bg-kBg dark:bg-kBg p-5"
+            bg-kBg dark:bg-pBgD p-5"
           >
             <p className="font-medium">Щоб залишити відгук, увійдіть у свій акаунт.</p>
           </div>
@@ -155,7 +155,7 @@ export default function FeedbackPage() {
           <div
             className="mb-6 rounded-xl border
             border-kBor dark:border-kBor
-            bg-kBg dark:bg-kBg px-4 py-3 text-sm"
+            bg-kBg dark:bg-pBgD px-4 py-3 text-sm"
           >
             {message}
           </div>
@@ -172,7 +172,7 @@ export default function FeedbackPage() {
             <div
               className="rounded-2xl border
               border-kBor dark:border-kBor
-              bg-kBg dark:bg-kBg p-6 text-center"
+              bg-kBg dark:bg-pBgD p-6 text-center"
             >
               <p className="font-medium">Поки що немає відгуків</p>
               <p className="mt-2 text-sm opacity-60">Будьте першим, хто поділиться своєю думкою.</p>
@@ -185,7 +185,7 @@ export default function FeedbackPage() {
                 key={fb.id}
                 className="rounded-2xl border
                   border-kBor dark:border-kBor
-                  bg-kBg dark:bg-kBg p-4 sm:p-5"
+                  bg-kBg dark:bg-pBgD p-4 sm:p-5"
               >
                 <div
                   className="flex flex-wrap items-center
