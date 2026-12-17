@@ -31,9 +31,7 @@ const MenuItem = ({ item, depth = 0, setDrawerOpen, isRowFirst, menuStyle }) => 
     ${
       isRoot
         ? `${menuStyle.top?.item || ""} ${menuStyle.top?.itemHover || ""}`
-        : `font-medium text-level${depth % 4}
-           hover:bg-hBgHov hover:text-hOnHov
-           dark:hover:bg-hBgHovD dark:hover:text-hOnHovD`
+        : `font-medium text-level${depth % 4} dark:text-hOnD hover:bg-hBgHov hover:text-hOnHov dark:hover:bg-hBgHovD dark:hover:text-hOnHovD`
     }
   `
 
@@ -83,10 +81,11 @@ const MenuItem = ({ item, depth = 0, setDrawerOpen, isRowFirst, menuStyle }) => 
       </div>
 
       {hasSubmenu && open && (
+        // app/components/MultiLevelMenu.js
         <ul
           className={
             isRowFirst
-              ? "absolute left-0 top-full z-50 mt-1 min-w-max max-w-[350px] rounded-lg border border-gray-200 bg-levelBg0 p-1 shadow-lg dark:border-gray-700"
+              ? "absolute left-0 top-full z-50 mt-1 min-w-max max-w-[350px] rounded-lg border border-gray-200 bg-levelBg0 p-1 shadow-lg dark:border-hBorderD dark:bg-pBgD"
               : "ml-4 mt-1 space-y-1 border-l-2 border-drawDropHr pl-2 dark:border-drawDropHrD"
           }
         >
