@@ -1,37 +1,72 @@
-//app/About.js
-
+// app/About.js
 import Image from "next/image"
 
-
-const pageAboutMe_text1 = `Я — розробник-ентузіаст старшого покоління. Замість відпочинку на пенсії я з азартом опановую сучасні IT-технології, створення анімацій та інструменти штучного інтелекту. Для мене це не просто хобі, а спосіб тримати розум у тонусі, створювати щось нове й ділитися цим із світом.`
-
-const pageAboutMe_text2 = `Щоб зробити вивчення мови зручним та інтерактивним, я розробив мобільний застосунок "RWords" для Android — із голосовим керуванням, персональними словниками та тренажером знань. А цей сайт створив як єдину платформу для синхронізації контенту, обміну навчальними матеріалами й спільного розвитку проєкту.`
-
-const pageAboutMe_text3 = `Дякую за ваш інтерес до моєї роботи!`
-
-const pageAboutMe_text4 = `Запрошую випробувати всі можливості сайту й застосунку. Буду щиро вдячний за ваші відгуки, ідеї та допомогу у вдосконаленні RWords!`
-
 export const item = {
-  title: "сайт RWords",
-  //   image: "/images/home/group-young-business-people-working.jpg",
-  image: "/images/home/RomanChernivci.jpg",
+  title: "Сайт RWords",
+  image: "/images/about/RomanAvatar.png.png",
 }
 
 const About = () => {
   return (
-    <section className="flex flex-col space-y-4 px-4 py-6 max-w-5xl mx-auto text-pOn dark:text-pOnD text-center font-body">
-      <h1 className="text-h1On text-xl sm:text-2xl lg:text-3xl italic font-bold mb-4">Про мене</h1>
+    <section className="max-w-6xl mx-auto px-4 py-8 sm:py-12 text-pOn dark:text-pOnD">
+      {/* Заголовок */}
+      <div className="mb-8 sm:mb-12 text-center">
+        <p className="text-sm font-semibold tracking-widest uppercase text-levelHover mb-2">Автор проєкту</p>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 text-left items-start">
-        <div className="relative w-full h-48 sm:h-60 md:h-96 col-span-1 rounded-lg overflow-hidden">
-          <Image src={item.image} alt={item.title} fill className="object-cover" />
+        <h1 className="text-h1On text-3xl sm:text-4xl lg:text-5xl font-bold">Про мене</h1>
+      </div>
+
+      {/* Основний блок */}
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-6 lg:gap-10 items-stretch">
+        {/* Фото */}
+        <div className="md:col-span-2 relative min-h-[320px] sm:min-h-[420px] md:min-h-full rounded-2xl overflow-hidden">
+          <Image
+            src={item.image}
+            alt={item.title}
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 40vw"
+            className="object-cover"
+          />
         </div>
 
-        <div className="col-span-2 space-y-3">
-          <p className="text-sm sm:text-base lg:text-lg leading-relaxed font-medium">{pageAboutMe_text1}</p>
-          <p className="text-sm sm:text-base lg:text-lg leading-relaxed font-medium">{pageAboutMe_text2}</p>
-          <p className="text-sm sm:text-base lg:text-lg leading-relaxed font-medium">{pageAboutMe_text3}</p>
-          <p className="text-sm sm:text-base lg:text-lg font-semibold leading-relaxed">{pageAboutMe_text4}</p>
+        {/* Текст */}
+        <div className="md:col-span-3 flex flex-col justify-center gap-5">
+          <div>
+            <h2 className="text-h1On text-xl sm:text-2xl font-semibold mb-3">
+              Технології, творчість і цікавість до нового
+            </h2>
+
+            <p className="text-base sm:text-lg leading-relaxed">
+              Я — розробник-ентузіаст старшого покоління. Замість того щоб зупинятися на досягнутому, із задоволенням
+              опановую сучасні IT-технології, створення анімацій та інструменти штучного інтелекту. Для мене це
+              можливість тримати розум у тонусі, створювати щось нове й ділитися результатами з іншими.
+            </p>
+          </div>
+
+          <div className="border-t border-kBor dark:border-hBorderD pt-5">
+            <h2 className="text-h1On text-xl sm:text-2xl font-semibold mb-3">Як з'явився RWords</h2>
+
+            <p className="text-base sm:text-lg leading-relaxed">
+              Щоб зробити вивчення мови зручним та інтерактивним, я розробив мобільний застосунок RWords для Android. У
+              ньому є голосове керування, персональні словники та тренажер для закріплення знань.
+            </p>
+
+            <p className="text-base sm:text-lg leading-relaxed mt-3">
+              Цей сайт став продовженням проєкту — єдиною платформою для синхронізації контенту, обміну навчальними
+              матеріалами та спільного розвитку RWords.
+            </p>
+          </div>
+
+          {/* Завершення */}
+          <div className="mt-2 rounded-2xl bg-kBg dark:bg-pBg1D border border-kBor dark:border-hBorderD p-5 sm:p-6">
+            <h2 className="text-h1On text-xl font-semibold mb-2">Буду радий вашій участі!</h2>
+
+            <p className="text-base leading-relaxed">
+              Запрошую випробувати можливості сайту й застосунку. Буду щиро вдячний за ваші відгуки, ідеї та допомогу у
+              вдосконаленні RWords.
+            </p>
+          </div>
         </div>
       </div>
     </section>
