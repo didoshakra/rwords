@@ -243,11 +243,47 @@ async function initTablesInternal() {
   await sql`
     CREATE INDEX IF NOT EXISTS idx_api_tokens_hash ON api_tokens(token_hash);
     `
+
+  // --- Нотатки (особисті). origin: 'app' | 'site'. Час у мілісекундах (BIGINT) ---
+  await sql`
+    CREATE TABLE IF NOT EXISTS note_section (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      pn INTEGER DEFAULT 0,
+      name TEXT NOT NULL,
+      UNIQUE (user_id, name)
+    );`
+  await sql`
+    CREATE TABLE IF NOT EXISTS note_themes (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      section_id INTEGER NOT NULL REFERENCES note_section(id) ON DELETE CASCADE,
+      pn INTEGER DEFAULT 0,
+      name TEXT DEFAULT '',
+      uuid TEXT NOT NULL UNIQUE,
+      origin TEXT NOT NULL DEFAULT 'site',
+      updated_at BIGINT,
+      deleted_at BIGINT
+    );`
+  await sql`
+    CREATE TABLE IF NOT EXISTS notes (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      theme_id INTEGER NOT NULL REFERENCES note_themes(id) ON DELETE CASCADE,
+      pn INTEGER DEFAULT 0,
+      text TEXT DEFAULT '',
+      uuid TEXT NOT NULL UNIQUE,
+      origin TEXT NOT NULL DEFAULT 'site',
+      updated_at BIGINT,
+      deleted_at BIGINT
+    );`
+  await sql`CREATE INDEX IF NOT EXISTS idx_notes_theme_id ON notes(theme_id)`
+  await sql`CREATE INDEX IF NOT EXISTS idx_note_themes_section_id ON note_themes(section_id)`
+
   // ── Нові колонки в уже існуючих таблицях (дописуй сюди по рядку, коли міняєш схему) ──
   await sql`ALTER TABLE sections ADD COLUMN IF NOT EXISTS link TEXT DEFAULT ''`
   await sql`ALTER TABLE topics ADD COLUMN IF NOT EXISTS link TEXT DEFAULT ''`
   await sql`ALTER TABLE sections ADD COLUMN IF NOT EXISTS is_private BOOLEAN DEFAULT false`
-
 
   if (!userExists) {
     return {
@@ -294,6 +330,9 @@ export async function resetAllTables() {
   await sql`DROP TABLE IF EXISTS words;`
   await sql`DROP TABLE IF EXISTS topics;`
   await sql`DROP TABLE IF EXISTS sections;`
+  await sql`DROP TABLE IF EXISTS notes;`
+  await sql`DROP TABLE IF EXISTS note_themes;`
+  await sql`DROP TABLE IF EXISTS note_section;`
   await sql`DROP TABLE IF EXISTS users;`
 
   return await initTablesInternal()

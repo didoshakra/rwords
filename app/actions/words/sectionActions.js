@@ -1,7 +1,7 @@
 // app/actions/words/sectionActions.js
 "use server"
 
-import { sql } from "@/lib/dbConfig"
+import { sql } from "@/lib/dbConfig" 
 import { requireUser, getOptionalUser } from "@/lib/requireUser"
 
 const canEdit = (user, ownerId) => user.role === "admin" || Number(user.id) === Number(ownerId)

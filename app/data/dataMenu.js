@@ -91,6 +91,12 @@ export const headMenu = [
         title: "Уроки",
         url: "/lessons",
       },
+      {
+        id: 6,
+        title: "Нотатки",
+        url: "/notes",
+        roles: ["admin", "moderator", "user"],
+      },
     ],
   },
   {

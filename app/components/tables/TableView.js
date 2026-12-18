@@ -140,9 +140,9 @@ function ItemRow({ item, columns, isSelected, toggleSelect, showOwnerMark, user,
       className={[
         "transition-colors duration-150",
         isSelected(item.id)
-          ? "bg-tabTrBgSel dark:bg-tabTrBgSelD hover:bg-tabTrBgSelHov dark:hover:bg-tabTrBgSelHovD"
-          : "bg-tabTrBg dark:bg-tabTrBgD hover:bg-tabTrBgHov dark:hover:bg-tabTrBgHovD",
-        "border-b border-tabThBorder dark:border-tabThBorderD",
+          ? "bg-tabTrBgSel dark:bg-tabTrBgSelD hover:bg-tabTrBgSelHov dark:hover:bg-tabTrBgSelHovD hover:text-tabTrOnHov"
+          : "bg-tabTrBg dark:bg-tabTrBgD hover:bg-tabTrBgHov dark:hover:bg-tabTrBgHovD ",
+        "border-b border-tabThBorder dark:border-tabThBorderD hover:text-tabTrOnHov",
         isActive ? "outline outline-2 outline-levelHover outline-offset-[-2px]" : "",
       ].join(" ")}
     >
@@ -203,7 +203,6 @@ function ItemRow({ item, columns, isSelected, toggleSelect, showOwnerMark, user,
         return (
           <td
             key={col.accessor}
-            // className="border-l border-tabThBorder dark:border-tabThBorderD px-3 py-2.5 overflow-hidden text-tabTrOn dark:text-tabTrOnD"
             className="border-l border-tabThBorder dark:border-tabThBorderD px-3 py-2.5 text-sm font-normal text-tabTrOn dark:text-tabTrOnD"
             style={{ minWidth: col.width, ...col.styleCell }}
             onDoubleClick={() => {
@@ -245,11 +244,12 @@ function MenuModal({
   user,
   positionText,
   moveError,
+  notesMode,
 }) {
   if (!menuModal) return null
 
   const isSection = menuModal.type === "section"
-  const canEdit = user && (user.role === "admin" || String(user.id) === String(menuModal.item.user_id))
+  const canEdit = user && ((!notesMode && user.role === "admin") || String(user.id) === String(menuModal.item.user_id))
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
@@ -376,6 +376,7 @@ export default function TableView({
   actionsOk,
   setActionsOk,
   helpUrl,
+  notesMode = false,
 }) {
   const showOwnerMark = true
   const { data: session, status } = useSession()
@@ -406,7 +407,7 @@ export default function TableView({
   const [moveError, setMoveError] = useState("")
   const scrollToActiveRef = useRef(false)
 
-  const isOwnerOrAdmin = (w) => user && (user.role === "admin" || String(user.id) === String(w.user_id))
+  const isOwnerOrAdmin = (w) => user && ((!notesMode && user.role === "admin") || String(user.id) === String(w.user_id))
 
   useEffect(() => {
     if (wordMoveOpen && selectedIds.length !== 1) setWordMoveOpen(false)
@@ -681,7 +682,9 @@ export default function TableView({
   const renderTopic = (topic, topicWords) => {
     const topicWordIds = topicWords.map((w) => w.id)
     const selectedCount = topicWordIds.filter((id) => selectedIds.includes(id)).length
-    const notTranslatedCount = topicWords.filter((w) => !w.word?.trim() || !w.translation?.trim()).length
+    const notTranslatedCount = notesMode
+      ? 0
+      : topicWords.filter((w) => !w.word?.trim() || !w.translation?.trim()).length
     const topicSelected = selectedCount === topicWords.length && topicWords.length > 0
 
     return (
@@ -743,7 +746,7 @@ export default function TableView({
 
               <span className="ml-auto flex items-center gap-2 text-xs font-medium">
                 <span className="bg-kBg dark:bg-k1Bg border border-kBor dark:border-k1Bor rounded-md px-2 py-1">
-                  {topicWords.length} записів
+                  {topicWords.length} {notesMode ? "нотаток" : "записів"}
                 </span>
                 {selectedCount > 0 && <span className="text-levelHover">{selectedCount} вибрано</span>}
                 {notTranslatedCount > 0 && (
@@ -1125,9 +1128,9 @@ export default function TableView({
                           <span className="text-xs font-bold">
                             {(() => {
                               const sectionWords = tData.filter((w) => sectionLevel1.some((t) => t.id === w[level1Id]))
-                              const notFilled = sectionWords.filter(
-                                (w) => !w.word?.trim() || !w.translation?.trim(),
-                              ).length
+                              const notFilled = notesMode
+                                ? 0
+                                : sectionWords.filter((w) => !w.word?.trim() || !w.translation?.trim()).length
                               const selected = sectionWords.filter((w) => selectedIds.includes(w.id)).length
                               return `(${sectionWords.length}${selected > 0 ? ` ${selected}` : ""}${notFilled > 0 ? ` ${notFilled}` : ""})`
                             })()}
@@ -1200,6 +1203,7 @@ export default function TableView({
         }
         positionText={menuModal && menuIdx >= 0 ? `Позиція ${menuIdx + 1} з ${menuSiblings.length}` : ""}
         moveError={moveError}
+        notesMode={notesMode}
         canMoveUp={menuIdx > 0}
         canMoveDown={menuIdx >= 0 && menuIdx < menuSiblings.length - 1}
         onAdd={
@@ -1248,7 +1252,7 @@ export default function TableView({
                 data-keep-open="1"
                 className={`${modalSurface} pointer-events-auto rounded-t-xl shadow-2xl border-t-2 border-levelHover p-4 w-full max-w-md flex flex-col gap-2`}
               >
-                <p className="font-semibold text-sm text-center truncate">{mw.word || mw.translation}</p>
+                <p className="font-semibold text-sm text-center truncate">{mw.word || mw.translation || mw.text}</p>
                 <p className="text-center text-xs opacity-70">
                   Позиція {idx + 1} з {groups.length}
                 </p>

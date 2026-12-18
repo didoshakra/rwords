@@ -163,7 +163,7 @@ module.exports = {
         tabTrBgHovD: "var(--color-pCol5)",
         tabTrBgSel: "var(--color-pCol1)",
         tabTrBgSelD: "#475569",
-        tabTrBgSelHov: "var(--color-pCol11)",
+        tabTrBgSelHov: "var(--color-pCol12)",
         tabTrBgSelHovD: "var(--color-pCol11)",
 
         // Таблиця: рядки рівня 1
