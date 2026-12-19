@@ -316,22 +316,6 @@ function MenuModal({
           </button>
         )}
 
-        {onToggleFlag && (
-          <button
-            className={modalAction}
-            disabled={!canEdit}
-            onClick={() => {
-              if (canEdit) {
-                onToggleFlag()
-                onClose()
-              }
-            }}
-          >
-            <Star size={17} className={menuModal.item.flag ? "fill-current text-h2On dark:text-h2OnD" : ""} />
-            {menuModal.item.flag ? "Зняти зірку" : "Позначити зіркою"}
-          </button>
-        )}
-
         {onDelete && (
           <button
             className={`${modalAction} text-errorMsg dark:text-errorMsgD hover:bg-errorMsg/10`}
@@ -761,12 +745,28 @@ export default function TableView({
                 title="Виділити всі записи теми"
               />
 
+              {notesMode && onToggleFlag && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onToggleFlag(topic)
+                  }}
+                  className="p-0.5 rounded hover:bg-tabTr1BgHov dark:hover:bg-tabTr1BgHovD"
+                  title={topic.flag ? "Зняти позначку" : "Позначити"}
+                  aria-label={topic.flag ? "Зняти позначку" : "Позначити"}
+                >
+                  {topic.flag ? (
+                    <Star size={14} className="text-h2On dark:text-h2OnD fill-current" />
+                  ) : (
+                    <Star size={14} className="text-tabTr1On/30 dark:text-tabTr1OnD/30" />
+                  )}
+                </button>
+              )}
+
               <span className="font-semibold text-sm">
                 {level1Head}: {topic.name}
               </span>
-              {notesMode && topic.flag && (
-                <Star size={15} className="text-h2On dark:text-h2OnD fill-current" title="Позначено" />
-              )}
 
               <span className="ml-auto flex items-center gap-2 text-xs font-medium">
                 <span className="bg-kBg dark:bg-k1Bg border border-kBor dark:border-k1Bor rounded-md px-2 py-1">
@@ -1241,9 +1241,6 @@ export default function TableView({
         positionText={menuModal && menuIdx >= 0 ? `Позиція ${menuIdx + 1} з ${menuSiblings.length}` : ""}
         moveError={moveError}
         notesMode={notesMode}
-        onToggleFlag={
-          menuModal && menuModal.type === "topic" && onToggleFlag ? () => onToggleFlag(menuModal.item) : null
-        }
         canMoveUp={menuIdx > 0}
         canMoveDown={menuIdx >= 0 && menuIdx < menuSiblings.length - 1}
         onAdd={
