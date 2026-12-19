@@ -286,6 +286,7 @@ async function initTablesInternal() {
   await sql`ALTER TABLE sections ADD COLUMN IF NOT EXISTS is_private BOOLEAN DEFAULT false`
   await sql`ALTER TABLE note_themes ADD COLUMN IF NOT EXISTS flag BOOLEAN DEFAULT false`
   await sql`ALTER TABLE note_themes ADD COLUMN IF NOT EXISTS comment TEXT DEFAULT ''`
+  await sql`ALTER TABLE notes ADD COLUMN IF NOT EXISTS done BOOLEAN DEFAULT false`
 
   if (!userExists) {
     return {

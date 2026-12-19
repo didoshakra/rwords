@@ -49,7 +49,7 @@ export async function getNotesData() {
     WHERE user_id = ${uid} AND deleted_at IS NULL ORDER BY pn, id
   `
   const notes = await sql`
-    SELECT id, theme_id, text, pn, user_id, origin FROM notes
+    SELECT id, theme_id, text, done, pn, user_id, origin FROM notes
     WHERE user_id = ${uid} AND deleted_at IS NULL ORDER BY pn, id
   `
   return { sections, themes, notes }
@@ -190,4 +190,16 @@ export async function toggleThemeFlag(id) {
   `
   if (rows.length === 0) throw new Error("Тему не знайдено")
   return rows[0].flag
+}
+
+export async function toggleNoteDone(id) {
+  const user = await requireUser()
+  const rows = await sql`
+    UPDATE notes
+    SET done = NOT COALESCE(done, false), updated_at = ${now()}
+    WHERE id = ${Number(id)} AND user_id = ${Number(user.id)} AND deleted_at IS NULL
+    RETURNING done
+  `
+  if (rows.length === 0) throw new Error("Нотатку не знайдено")
+  return rows[0].done
 }

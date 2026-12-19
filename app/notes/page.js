@@ -17,6 +17,7 @@ import {
   updateThemesPn,
   updateNotesPn,
   toggleThemeFlag,
+  toggleNoteDone,
 } from "@/app/actions/notes/noteActions"
 
 const modalSurface = "bg-pBg dark:bg-pBgD text-pOn dark:text-pOnD border border-kBor dark:border-hBorderD"
@@ -27,7 +28,19 @@ const primaryButton =
 const secondaryButton =
   "inline-flex items-center gap-1.5 bg-btBg dark:bg-btBgD hover:bg-btBgHov text-btOn dark:text-btOnD px-3 py-2 rounded-lg font-medium transition-colors"
 
-const columns = [{ label: "Текст нотатки", accessor: "text", type: "text", width: 900 }]
+  const handleToggleDone = async (n) => {
+    try {
+      await toggleNoteDone(n.id)
+      await load()
+    } catch (err) {
+      setMessage("Помилка: " + err.message)
+    }
+  }
+
+  const columns = [
+    { label: "✓", accessor: "done", type: "done", width: 50, onCellClick: handleToggleDone },
+    { label: "Текст нотатки", accessor: "text", type: "text", width: 900 },
+  ]
 
 const todayKey = () => {
   const d = new Date()

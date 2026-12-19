@@ -142,8 +142,9 @@ function ItemRow({ item, columns, isSelected, toggleSelect, showOwnerMark, user,
         isSelected(item.id)
           ? "bg-tabTrBgSel dark:bg-tabTrBgSelD hover:bg-tabTrBgSelHov dark:hover:bg-tabTrBgSelHovD hover:text-tabTrOnHov"
           : "bg-tabTrBg dark:bg-tabTrBgD hover:bg-tabTrBgHov dark:hover:bg-tabTrBgHovD ",
-        "border-b border-tabThBorder dark:border-tabThBorderD hover:text-tabTrOnHov",
+        "border-b border-tabThBorder dark:border-tabThBorderD hover:text-tabTrOnHov ",
         isActive ? "outline outline-2 outline-levelHover outline-offset-[-2px]" : "",
+        item.done ? "opacity-50" : "",
       ].join(" ")}
     >
       <td className="w-10 border-r border-tabThBorder dark:border-tabThBorderD p-2 text-center">
@@ -176,6 +177,13 @@ function ItemRow({ item, columns, isSelected, toggleSelect, showOwnerMark, user,
               <Star size={16} className="text-h2On dark:text-h2OnD fill-current" />
             ) : (
               <Star size={16} className="text-pOn/30 dark:text-pOnD/30" />
+            )
+            break
+          case "done":
+            content = value ? (
+              <CheckSquare size={17} className="text-levelHover" />
+            ) : (
+              <Square size={17} className="text-pOn/40 dark:text-pOnD/40" />
             )
             break
           case "action":
