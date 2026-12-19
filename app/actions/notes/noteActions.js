@@ -23,12 +23,12 @@ async function getOrCreateSection(uid, date) {
   return row.id
 }
 
-async function createThemeInternal(uid, date, name) {
+async function createThemeInternal(uid, date, name, comment = "") {
   const sectionId = await getOrCreateSection(uid, date)
   const [row] = await sql`
-    INSERT INTO note_themes (user_id, section_id, name, pn, uuid, origin, updated_at)
+    INSERT INTO note_themes (user_id, section_id, name, comment, pn, uuid, origin, updated_at)
     VALUES (
-      ${uid}, ${sectionId}, ${name},
+      ${uid}, ${sectionId}, ${name}, ${comment},
       (SELECT COALESCE(MAX(pn), 0) + 1 FROM note_themes WHERE section_id = ${sectionId}),
       ${randomUUID()}, 'site', ${now()}
     )
@@ -45,7 +45,7 @@ export async function getNotesData() {
     WHERE user_id = ${uid} ORDER BY name DESC
   `
   const themes = await sql`
-    SELECT id, section_id, name, pn, user_id, origin FROM note_themes
+    SELECT id, section_id, name, comment, flag, pn, user_id, origin FROM note_themes
     WHERE user_id = ${uid} AND deleted_at IS NULL ORDER BY pn, id
   `
   const notes = await sql`
@@ -104,17 +104,18 @@ export async function deleteNotes(ids) {
   await sql`DELETE FROM notes WHERE id = ANY(${ids}::int[]) AND user_id = ${Number(user.id)}`
 }
 
-export async function createTheme({ date, name }) {
+export async function createTheme({ date, name, comment }) {
   const user = await requireUser()
   const clean = String(name || "").trim()
   if (!clean) throw new Error("Введіть назву теми")
-  return await createThemeInternal(Number(user.id), date, clean)
+  return await createThemeInternal(Number(user.id), date, clean, String(comment || "").trim())
 }
 
-export async function updateTheme(id, { date, name }) {
+export async function updateTheme(id, { date, name, comment }) {
   const user = await requireUser()
   const uid = Number(user.id)
   const clean = String(name || "").trim()
+  const cmt = String(comment || "").trim()
   if (!clean) throw new Error("Введіть назву теми")
 
   const [existing] = await sql`
@@ -127,13 +128,13 @@ export async function updateTheme(id, { date, name }) {
   if (sectionId !== existing.section_id) {
     await sql`
       UPDATE note_themes
-      SET name = ${clean}, section_id = ${sectionId}, updated_at = ${now()},
+      SET name = ${clean}, comment = ${cmt}, section_id = ${sectionId}, updated_at = ${now()},
           pn = (SELECT COALESCE(MAX(pn), 0) + 1 FROM note_themes WHERE section_id = ${sectionId})
       WHERE id = ${existing.id}
     `
   } else {
     await sql`
-      UPDATE note_themes SET name = ${clean}, updated_at = ${now()}
+      UPDATE note_themes SET name = ${clean}, comment = ${cmt}, updated_at = ${now()}
       WHERE id = ${existing.id}
     `
   }
@@ -176,4 +177,17 @@ export async function updateNotesPn(items) {
     FROM unnest(${ids}::int[], ${pns}::int[]) AS v(id, pn)
     WHERE n.id = v.id AND n.user_id = ${Number(user.id)}
   `
+}
+
+// Перемикає зірку теми. Оновлює updated_at, щоб зміна дійшла до застосунку.
+export async function toggleThemeFlag(id) {
+  const user = await requireUser()
+  const rows = await sql`
+    UPDATE note_themes
+    SET flag = NOT COALESCE(flag, false), updated_at = ${now()}
+    WHERE id = ${Number(id)} AND user_id = ${Number(user.id)} AND deleted_at IS NULL
+    RETURNING flag
+  `
+  if (rows.length === 0) throw new Error("Тему не знайдено")
+  return rows[0].flag
 }

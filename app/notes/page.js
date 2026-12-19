@@ -16,6 +16,7 @@ import {
   deleteSections,
   updateThemesPn,
   updateNotesPn,
+  toggleThemeFlag,
 } from "@/app/actions/notes/noteActions"
 
 const modalSurface = "bg-pBg dark:bg-pBgD text-pOn dark:text-pOnD border border-kBor dark:border-hBorderD"
@@ -83,6 +84,7 @@ export default function NotesPage() {
   const [themeDate, setThemeDate] = useState("")
 
   const [formError, setFormError] = useState("")
+  const [themeComment, setThemeComment] = useState("")
 
   const load = async () => {
     try {
@@ -174,6 +176,7 @@ export default function NotesPage() {
   // TableView передає в onAddTopic id теми замість id дня, тому аргумент ігноруємо
   const openAddTopic = () => {
     setThemeName("")
+    setThemeComment("")
     setThemeDate(todayKey())
     setFormError("")
     setThemeModal({ mode: "add" })
@@ -181,6 +184,7 @@ export default function NotesPage() {
 
   const openEditTopic = (t) => {
     setThemeName(t.name || "")
+    setThemeComment(t.comment || "")
     setThemeDate(sectionName(t.section_id) || todayKey())
     setFormError("")
     setThemeModal({ mode: "edit", id: t.id })
@@ -197,7 +201,7 @@ export default function NotesPage() {
     startTransition(async () => {
       try {
         if (themeModal.mode === "edit") {
-          await updateTheme(themeModal.id, { date: themeDate, name: themeName })
+          await createTheme({ date: themeDate, name: themeName, comment: themeComment })
           setMessage("Тему оновлено")
         } else {
           await createTheme({ date: themeDate, name: themeName })
@@ -259,6 +263,15 @@ export default function NotesPage() {
     await load()
   }
 
+  const handleToggleFlag = async (theme) => {
+    try {
+      await toggleThemeFlag(theme.id)
+      await load()
+    } catch (err) {
+      setMessage("Помилка: " + err.message)
+    }
+  }
+
   if (status === "loading") return null
   if (!user) {
     return <p className="p-4 text-center text-pOn dark:text-pOnD">Увійдіть, щоб бачити свої нотатки.</p>
@@ -286,6 +299,7 @@ export default function NotesPage() {
         onEditTopic={openEditTopic}
         onDeleteTopics={handleDeleteTopics}
         onMoveTopic={handleMoveTopic}
+        onToggleFlag={handleToggleFlag}
         onDeleteSections={handleDeleteSections}
         onSavePn={handleSavePn}
         isPending={isPending}
@@ -393,6 +407,16 @@ export default function NotesPage() {
               onChange={(e) => setThemeDate(e.target.value)}
               required
               className={`${inputSurface} p-2 rounded w-full`}
+            />
+          </div>
+          <div>
+            <label className="block font-medium mb-1">Коментар</label>
+            <textarea
+              rows={3}
+              value={themeComment}
+              onChange={(e) => setThemeComment(e.target.value)}
+              placeholder="Необов'язково"
+              className={`${inputSurface} p-2 rounded w-full resize-y text-sm`}
             />
           </div>
           {formError && <p className="text-sm text-errorMsg dark:text-errorMsgD">{formError}</p>}

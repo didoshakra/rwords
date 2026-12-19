@@ -245,6 +245,7 @@ function MenuModal({
   positionText,
   moveError,
   notesMode,
+  onToggleFlag,
 }) {
   if (!menuModal) return null
 
@@ -271,6 +272,9 @@ function MenuModal({
 
         {positionText && <p className="text-xs opacity-70 text-center py-1">{positionText}</p>}
         {moveError && <p className="text-sm text-errorMsg dark:text-errorMsgD text-center">{moveError}</p>}
+        {notesMode && !isSection && menuModal.item.comment && (
+          <p className="text-sm text-center py-1 whitespace-pre-wrap">{menuModal.item.comment}</p>
+        )}
 
         {(onMoveUp || onMoveDown) && (
           <div className="grid grid-cols-2 gap-2 py-2">
@@ -309,6 +313,22 @@ function MenuModal({
           >
             <Pencil size={17} /> Редагувати
             {!canEdit && <Lock size={14} className="ml-auto opacity-50" />}
+          </button>
+        )}
+
+        {onToggleFlag && (
+          <button
+            className={modalAction}
+            disabled={!canEdit}
+            onClick={() => {
+              if (canEdit) {
+                onToggleFlag()
+                onClose()
+              }
+            }}
+          >
+            <Star size={17} className={menuModal.item.flag ? "fill-current text-h2On dark:text-h2OnD" : ""} />
+            {menuModal.item.flag ? "Зняти зірку" : "Позначити зіркою"}
           </button>
         )}
 
@@ -377,6 +397,7 @@ export default function TableView({
   setActionsOk,
   helpUrl,
   notesMode = false,
+  onToggleFlag,
 }) {
   const showOwnerMark = true
   const { data: session, status } = useSession()
@@ -743,6 +764,9 @@ export default function TableView({
               <span className="font-semibold text-sm">
                 {level1Head}: {topic.name}
               </span>
+              {notesMode && topic.flag && (
+                <Star size={15} className="text-h2On dark:text-h2OnD fill-current" title="Позначено" />
+              )}
 
               <span className="ml-auto flex items-center gap-2 text-xs font-medium">
                 <span className="bg-kBg dark:bg-k1Bg border border-kBor dark:border-k1Bor rounded-md px-2 py-1">
@@ -1136,6 +1160,19 @@ export default function TableView({
                             })()}
                           </span>
 
+                          {notesMode &&
+                            (() => {
+                              const n = sectionLevel1.filter((t) => t.flag).length
+                              return n > 0 ? (
+                                <span
+                                  className="inline-flex items-center gap-0.5 text-xs font-bold"
+                                  title="Тем зі зіркою"
+                                >
+                                  <Star size={14} className="text-h2On dark:text-h2OnD fill-current" />
+                                  {n > 1 ? n : ""}
+                                </span>
+                              ) : null
+                            })()}
                           {section.is_private && <span title="Приватна">🔒</span>}
                           <span>
                             {level2Head}: {section.name}
@@ -1204,6 +1241,9 @@ export default function TableView({
         positionText={menuModal && menuIdx >= 0 ? `Позиція ${menuIdx + 1} з ${menuSiblings.length}` : ""}
         moveError={moveError}
         notesMode={notesMode}
+        onToggleFlag={
+          menuModal && menuModal.type === "topic" && onToggleFlag ? () => onToggleFlag(menuModal.item) : null
+        }
         canMoveUp={menuIdx > 0}
         canMoveDown={menuIdx >= 0 && menuIdx < menuSiblings.length - 1}
         onAdd={
