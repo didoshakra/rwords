@@ -30,6 +30,10 @@ import {
   Star,
   RefreshCw,
   Eye,
+  Folder,
+  List,
+  CircleCheck,
+  CircleAlert,
 } from "lucide-react"
 
 // Стилі оформлення — тільки візуальні класи
@@ -253,20 +257,26 @@ function MenuModal({
   positionText,
   moveError,
   notesMode,
-  onToggleFlag,
+  stats,
 }) {
   if (!menuModal) return null
 
   const isSection = menuModal.type === "section"
-  const canEdit = user && ((!notesMode && user.role === "admin") || String(user.id) === String(menuModal.item.user_id))
+    const canEdit =
+      user &&
+      !(notesMode && menuModal.item.origin === "app") &&
+      ((!notesMode && user.role === "admin") || String(user.id) === String(menuModal.item.user_id))
+
+  const actionCol =
+    "flex flex-col items-center justify-center gap-1 px-2 py-3 rounded-lg text-sm font-medium text-pOn dark:text-pOnD hover:bg-hBgHov dark:hover:bg-hBgHovD transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
       <div
         data-keep-open="1"
-        className={`${modalSurface} rounded-t-2xl sm:rounded-2xl shadow-2xl p-4 w-full max-w-md flex flex-col gap-1`}
+        className={`${modalSurface} rounded-t-2xl sm:rounded-2xl shadow-2xl p-4 w-full max-w-md flex flex-col gap-2`}
       >
-        <div className="flex items-center justify-between pb-3 mb-2 border-b border-kBor dark:border-hBorderD">
+        <div className="flex items-center justify-between pb-3 border-b border-kBor dark:border-hBorderD">
           <div className="min-w-0">
             <div className="text-xs font-semibold uppercase tracking-wide text-h1On dark:text-h1OnD">
               {isSection ? level2Head : level1Head}
@@ -278,14 +288,42 @@ function MenuModal({
           </button>
         </div>
 
-        {positionText && <p className="text-xs opacity-70 text-center py-1">{positionText}</p>}
-        {moveError && <p className="text-sm text-errorMsg dark:text-errorMsgD text-center">{moveError}</p>}
-        {notesMode && !isSection && menuModal.item.comment && (
-          <p className="text-sm text-center py-1 whitespace-pre-wrap">{menuModal.item.comment}</p>
+        {stats && (
+          <div className="flex flex-col gap-1.5 text-sm bg-kBg dark:bg-k1Bg border border-kBor dark:border-k1Bor rounded-lg px-3 py-2">
+            {stats.topics != null && (
+              <div className="flex items-center gap-2">
+                <Folder size={16} />
+                <span>Тем: {stats.topics}</span>
+                <CircleCheck size={16} className="ml-3 text-levelHover" />
+                <span>вибрано: {stats.selectedTopics}</span>
+              </div>
+            )}
+            <div className="flex items-center gap-2">
+              <List size={16} />
+              <span>
+                {stats.label}: {stats.total}
+              </span>
+              <CircleCheck size={16} className="ml-3 text-levelHover" />
+              <span>вибрано: {stats.selected}</span>
+            </div>
+            {stats.notFilled > 0 && (
+              <div className="flex items-center gap-2 text-errorMsg dark:text-errorMsgD">
+                <CircleAlert size={16} />
+                <span>Без слова чи перекладу: {stats.notFilled}</span>
+              </div>
+            )}
+          </div>
         )}
 
+        {notesMode && !isSection && menuModal.item.comment && (
+          <p className="text-sm py-1 whitespace-pre-wrap">Комент: {menuModal.item.comment}</p>
+        )}
+
+        {positionText && <p className="text-xs opacity-70 text-center">{positionText}</p>}
+        {moveError && <p className="text-sm text-errorMsg dark:text-errorMsgD text-center">{moveError}</p>}
+
         {(onMoveUp || onMoveDown) && (
-          <div className="grid grid-cols-2 gap-2 py-2">
+          <div className="grid grid-cols-2 gap-2">
             <button onClick={onMoveUp} disabled={!canMoveUp} className={`${secondaryButton} justify-center`}>
               <ArrowUp size={17} /> Вище
             </button>
@@ -295,55 +333,56 @@ function MenuModal({
           </div>
         )}
 
-        {onAdd && (
-          <button
-            className={modalAction}
-            onClick={() => {
-              onAdd()
-              onClose()
-            }}
-          >
-            <Plus size={18} className="text-levelHover" /> Додати {isSection ? "секцію" : "тему"}
-          </button>
-        )}
-
-        {onEdit && (
-          <button
-            className={modalAction}
-            disabled={!canEdit}
-            title={!canEdit ? "Тільки власник може редагувати" : ""}
-            onClick={() => {
-              if (canEdit) {
-                onEdit()
+        <div className="grid grid-flow-col auto-cols-fr gap-2 pt-1">
+          {onAdd && (
+            <button
+              className={actionCol}
+              onClick={() => {
+                onAdd()
                 onClose()
-              }
-            }}
-          >
-            <Pencil size={17} /> Редагувати
-            {!canEdit && <Lock size={14} className="ml-auto opacity-50" />}
-          </button>
-        )}
-
-        {onDelete && (
-          <button
-            className={`${modalAction} text-errorMsg dark:text-errorMsgD hover:bg-errorMsg/10`}
-            disabled={!canEdit}
-            title={!canEdit ? "Тільки власник може видалити" : ""}
-            onClick={() => {
-              if (canEdit) {
-                onDelete()
-                onClose()
-              }
-            }}
-          >
-            <Trash2 size={17} /> Видалити
-            {!canEdit && <Lock size={14} className="ml-auto opacity-50" />}
-          </button>
-        )}
+              }}
+            >
+              <Plus size={22} className="text-levelHover" />
+              Додати
+            </button>
+          )}
+          {onEdit && (
+            <button
+              className={actionCol}
+              disabled={!canEdit}
+              title={!canEdit ? "Тільки власник може редагувати" : ""}
+              onClick={() => {
+                if (canEdit) {
+                  onEdit()
+                  onClose()
+                }
+              }}
+            >
+              {canEdit ? <Pencil size={22} className="text-levelHover" /> : <Lock size={22} />}
+              Редагувати
+            </button>
+          )}
+          {onDelete && (
+            <button
+              className={`${actionCol} text-errorMsg dark:text-errorMsgD hover:bg-errorMsg/10`}
+              disabled={!canEdit}
+              title={!canEdit ? "Тільки власник може видалити" : ""}
+              onClick={() => {
+                if (canEdit) {
+                  onDelete()
+                  onClose()
+                }
+              }}
+            >
+              {canEdit ? <Trash2 size={22} /> : <Lock size={22} />}
+              Видалити
+            </button>
+          )}
+        </div>
 
         <button
           onClick={onClose}
-          className="mt-2 py-2.5 rounded-lg border border-kBor dark:border-hBorderD text-pOn dark:text-pOnD text-sm hover:bg-hBgHov dark:hover:bg-hBgHovD"
+          className="mt-1 py-2.5 rounded-lg border border-kBor dark:border-hBorderD text-pOn dark:text-pOnD text-sm hover:bg-hBgHov dark:hover:bg-hBgHovD"
         >
           Закрити
         </button>
@@ -420,7 +459,10 @@ export default function TableView({
   const [moveError, setMoveError] = useState("")
   const scrollToActiveRef = useRef(false)
 
-  const isOwnerOrAdmin = (w) => user && ((!notesMode && user.role === "admin") || String(user.id) === String(w.user_id))
+    const isOwnerOrAdmin = (w) =>
+      user &&
+      !(notesMode && w.origin === "app") &&
+      ((!notesMode && user.role === "admin") || String(user.id) === String(w.user_id))
 
   useEffect(() => {
     if (wordMoveOpen && selectedIds.length !== 1) setWordMoveOpen(false)
@@ -654,6 +696,36 @@ export default function TableView({
         : []
   const menuIdx = menuSiblings.findIndex((t) => t.id === menuModal?.item.id)
 
+  const hasTranslationCol = columns.some((c) => c.accessor === "translation")
+  const menuStats = (() => {
+    if (!menuModal) return null
+    const isNotFilled = (w) => !w.word?.trim() || !w.translation?.trim()
+    const label = hasTranslationCol ? "Слів" : notesMode ? "Нотаток" : "Записів"
+    if (menuModal.type === "topic") {
+      const words = tData.filter((w) => w[level1Id] === menuModal.item.id)
+      return {
+        topics: null,
+        selectedTopics: 0,
+        label,
+        total: words.length,
+        selected: words.filter((w) => selectedIds.includes(w.id)).length,
+        notFilled: hasTranslationCol ? words.filter(isNotFilled).length : 0,
+      }
+    }
+    const topics = level1.filter((t) => t[level2Id] === menuModal.item.id)
+    const topicIds = new Set(topics.map((t) => t.id))
+    const words = tData.filter((w) => topicIds.has(w[level1Id]))
+    return {
+      topics: topics.length,
+      selectedTopics: topics.filter((t) => tData.some((w) => w[level1Id] === t.id && selectedIds.includes(w.id)))
+        .length,
+      label,
+      total: words.length,
+      selected: words.filter((w) => selectedIds.includes(w.id)).length,
+      notFilled: hasTranslationCol ? words.filter(isNotFilled).length : 0,
+    }
+  })()
+
   const moveTopic = async (topic, dir) => {
     if (!onMoveTopic) return
     const siblings = level1.filter((t) => t[level2Id] === topic[level2Id])
@@ -695,9 +767,6 @@ export default function TableView({
   const renderTopic = (topic, topicWords) => {
     const topicWordIds = topicWords.map((w) => w.id)
     const selectedCount = topicWordIds.filter((id) => selectedIds.includes(id)).length
-    const notTranslatedCount = notesMode
-      ? 0
-      : topicWords.filter((w) => !w.word?.trim() || !w.translation?.trim()).length
     const topicSelected = selectedCount === topicWords.length && topicWords.length > 0
 
     return (
@@ -778,16 +847,6 @@ export default function TableView({
                 </span>
                 {notesMode && topic.comment && (
                   <span className="text-xs opacity-70 truncate">Комент: {topic.comment}</span>
-                )}
-              </span>
-
-              <span className="ml-auto flex items-center gap-2 text-xs font-medium">
-                <span className="bg-kBg dark:bg-k1Bg border border-kBor dark:border-k1Bor rounded-md px-2 py-1">
-                  {topicWords.length} {notesMode ? "нотаток" : "записів"}
-                </span>
-                {selectedCount > 0 && <span className="text-levelHover">{selectedCount} вибрано</span>}
-                {notTranslatedCount > 0 && (
-                  <span className="text-h2On dark:text-h2OnD">{notTranslatedCount} незаповн.</span>
                 )}
               </span>
             </div>
@@ -1155,24 +1214,6 @@ export default function TableView({
                             ) : null}
                           </span>
 
-                          <span className="text-xs font-bold">
-                            {(() => {
-                              const sel = countSelectedTopicsInSection(section.id)
-                              return `(${sectionLevel1.length}${sel > 0 ? ` ${sel}` : ""})`
-                            })()}
-                          </span>
-
-                          <span className="text-xs font-bold">
-                            {(() => {
-                              const sectionWords = tData.filter((w) => sectionLevel1.some((t) => t.id === w[level1Id]))
-                              const notFilled = notesMode
-                                ? 0
-                                : sectionWords.filter((w) => !w.word?.trim() || !w.translation?.trim()).length
-                              const selected = sectionWords.filter((w) => selectedIds.includes(w.id)).length
-                              return `(${sectionWords.length}${selected > 0 ? ` ${selected}` : ""}${notFilled > 0 ? ` ${notFilled}` : ""})`
-                            })()}
-                          </span>
-
                           {notesMode &&
                             (() => {
                               const n = sectionLevel1.filter((t) => t.flag).length
@@ -1289,6 +1330,7 @@ export default function TableView({
                 : null
             : null
         }
+        stats={menuStats}
       />
 
       {wordMoveOpen &&

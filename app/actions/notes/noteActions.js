@@ -66,9 +66,9 @@ export async function createNote({ date, theme_id, theme_name, text }) {
   if (theme_id) {
     const [t] = await sql`
       SELECT id FROM note_themes
-      WHERE id = ${Number(theme_id)} AND user_id = ${uid} AND deleted_at IS NULL
+      WHERE id = ${Number(theme_id)} AND user_id = ${uid} AND deleted_at IS NULL AND origin = 'site'
     `
-    if (!t) throw new Error("Тему не знайдено")
+    if (!t) throw new Error("Тему не знайдено або її створено в застосунку (лише для читання)")
     themeId = t.id
   } else {
     const name = String(theme_name || "").trim()
@@ -92,16 +92,17 @@ export async function updateNote(id, text) {
   if (!clean) throw new Error("Введіть текст нотатки")
   const rows = await sql`
     UPDATE notes SET text = ${clean}, updated_at = ${now()}
-    WHERE id = ${Number(id)} AND user_id = ${Number(user.id)} AND deleted_at IS NULL
+    WHERE id = ${Number(id)} AND user_id = ${Number(user.id)} AND deleted_at IS NULL AND origin = 'site'
     RETURNING id
   `
-  if (rows.length === 0) throw new Error("Нотатку не знайдено")
+  if (rows.length === 0)
+    if (rows.length === 0) throw new Error("Нотатку не знайдено або її створено в застосунку (лише для читання)")
 }
 
 export async function deleteNotes(ids) {
   const user = await requireUser()
   if (!Array.isArray(ids) || ids.length === 0) return
-  await sql`DELETE FROM notes WHERE id = ANY(${ids}::int[]) AND user_id = ${Number(user.id)}`
+    await sql`DELETE FROM notes WHERE id = ANY(${ids}::int[]) AND user_id = ${Number(user.id)} AND origin = 'site'`
 }
 
 export async function createTheme({ date, name, comment }) {
@@ -120,9 +121,9 @@ export async function updateTheme(id, { date, name, comment }) {
 
   const [existing] = await sql`
     SELECT id, section_id FROM note_themes
-    WHERE id = ${Number(id)} AND user_id = ${uid} AND deleted_at IS NULL
+    WHERE id = ${Number(id)} AND user_id = ${uid} AND deleted_at IS NULL AND origin = 'site'
   `
-  if (!existing) throw new Error("Тему не знайдено")
+  if (!existing) throw new Error("Тему не знайдено або її створено в застосунку (лише для читання)")
 
   const sectionId = await getOrCreateSection(uid, date)
   if (sectionId !== existing.section_id) {
@@ -144,14 +145,18 @@ export async function updateTheme(id, { date, name, comment }) {
 export async function deleteThemes(ids) {
   const user = await requireUser()
   if (!Array.isArray(ids) || ids.length === 0) return
-  await sql`DELETE FROM note_themes WHERE id = ANY(${ids}::int[]) AND user_id = ${Number(user.id)}`
+    await sql`DELETE FROM note_themes WHERE id = ANY(${ids}::int[]) AND user_id = ${Number(user.id)} AND origin = 'site'`
 }
 
 // Каскадом видаляє теми й нотатки дня
 export async function deleteSections(ids) {
   const user = await requireUser()
   if (!Array.isArray(ids) || ids.length === 0) return
-  await sql`DELETE FROM note_section WHERE id = ANY(${ids}::int[]) AND user_id = ${Number(user.id)}`
+    await sql`
+    DELETE FROM note_section
+    WHERE id = ANY(${ids}::int[]) AND user_id = ${Number(user.id)}
+      AND NOT EXISTS (SELECT 1 FROM note_themes t WHERE t.section_id = note_section.id AND t.origin = 'app')
+  `
 }
 
 // Порядок локальний: updated_at не змінюємо
@@ -185,10 +190,10 @@ export async function toggleThemeFlag(id) {
   const rows = await sql`
     UPDATE note_themes
     SET flag = NOT COALESCE(flag, false), updated_at = ${now()}
-    WHERE id = ${Number(id)} AND user_id = ${Number(user.id)} AND deleted_at IS NULL
+    WHERE id = ${Number(id)} AND user_id = ${Number(user.id)} AND deleted_at IS NULL AND origin = 'site'
     RETURNING flag
   `
-  if (rows.length === 0) throw new Error("Тему не знайдено")
+  if (rows.length === 0) throw new Error("Тему не знайдено або її створено в застосунку (лише для читання)")
   return rows[0].flag
 }
 
@@ -197,9 +202,10 @@ export async function toggleNoteDone(id) {
   const rows = await sql`
     UPDATE notes
     SET done = NOT COALESCE(done, false), updated_at = ${now()}
-    WHERE id = ${Number(id)} AND user_id = ${Number(user.id)} AND deleted_at IS NULL
+    WHERE id = ${Number(id)} AND user_id = ${Number(user.id)} AND deleted_at IS NULL AND origin = 'site'
     RETURNING done
   `
-  if (rows.length === 0) throw new Error("Нотатку не знайдено")
+  if (rows.length === 0)
+    if (rows.length === 0) throw new Error("Нотатку не знайдено або її створено в застосунку (лише для читання)")
   return rows[0].done
 }

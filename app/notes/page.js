@@ -28,19 +28,19 @@ const primaryButton =
 const secondaryButton =
   "inline-flex items-center gap-1.5 bg-btBg dark:bg-btBgD hover:bg-btBgHov text-btOn dark:text-btOnD px-3 py-2 rounded-lg font-medium transition-colors"
 
-  const handleToggleDone = async (n) => {
-    try {
-      await toggleNoteDone(n.id)
-      await load()
-    } catch (err) {
-      setMessage("Помилка: " + err.message)
-    }
+const handleToggleDone = async (n) => {
+  try {
+    await toggleNoteDone(n.id)
+    await load()
+  } catch (err) {
+    setMessage("Помилка: " + err.message)
   }
+}
 
-  const columns = [
-    { label: "✓", accessor: "done", type: "done", width: 50, onCellClick: handleToggleDone },
-    { label: "Текст нотатки", accessor: "text", type: "text", width: 900 },
-  ]
+const columns = [
+  { label: "✓", accessor: "done", type: "done", width: 50, onCellClick: handleToggleDone },
+  { label: "Текст нотатки", accessor: "text", type: "text", width: 900 },
+]
 
 const todayKey = () => {
   const d = new Date()
@@ -115,7 +115,7 @@ export default function NotesPage() {
   }, [user?.id])
 
   const sectionName = (sectionId) => sections.find((s) => s.id === sectionId)?.name || ""
-  const themesOfDay = (d) => themes.filter((t) => sectionName(t.section_id) === d)
+  const themesOfDay = (d) => themes.filter((t) => sectionName(t.section_id) === d && t.origin !== "app")
   const defaultThemeFor = (d) => {
     const list = themesOfDay(d)
     return list.length ? String(list[list.length - 1].id) : "new"

@@ -3,7 +3,7 @@
 // При імпорті з сайту в застосунок (flow=import) вхід не потрібен.
 "use client"
 
-import React, { useState, useTransition, useEffect } from "react"
+import React, { useState, useTransition, useEffect, useRef } from "react"
 import { signIn, useSession } from "next-auth/react"
 import { useSearchParams } from "next/navigation"
 
@@ -24,7 +24,7 @@ export default function AppAuthPage() {
   useEffect(() => {
     if (status === "loading") return
 
-    if (flow === "export") {
+    if (flow === "export" || flow.startsWith("notes")) {
       // Для експорту сигналізуємо тільки коли реально авторизовані
       if (status === "authenticated" && session?.user?.id) {
         window.ReactNativeWebView?.postMessage(JSON.stringify({ type: "rwords-auth-ok", userId: session.user.id }))
@@ -40,6 +40,22 @@ export default function AppAuthPage() {
     const handler = async (event) => {
       try {
         const data = JSON.parse(event.data)
+        if (data.type === "rwords-notes-push") {
+          setAppState("importing")
+          const res = await fetch("/api/notes-sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data.payload),
+          })
+          const result = await res.json()
+          if (!res.ok || !result.ok) throw new Error(result.error || "Помилка")
+          setAppState("done")
+          window.ReactNativeWebView?.postMessage(
+            JSON.stringify({ type: "rwords-notes-pushed", done: result.done, rejected: result.rejected }),
+          )
+          return
+        }
+
         if (data.type !== "rwords-app-to-site") return
 
         setAppState("importing")
@@ -70,6 +86,27 @@ export default function AppAuthPage() {
     window.addEventListener("message", handler)
     return () => window.removeEventListener("message", handler)
   }, [])
+
+  // Забрати нотатки з сайту в застосунок (flow=notes-pull)
+  const pulledRef = useRef(false)
+  useEffect(() => {
+    if (flow !== "notes-pull" || status !== "authenticated" || pulledRef.current) return
+    pulledRef.current = true
+    setAppState("importing")
+    ;(async () => {
+      try {
+        const res = await fetch("/api/notes-sync", { cache: "no-store" })
+        const result = await res.json()
+        if (!res.ok) throw new Error(result.error || "Помилка")
+        window.ReactNativeWebView?.postMessage(JSON.stringify({ type: "rwords-notes-pull", payload: result }))
+        setAppState("done")
+      } catch (err) {
+        setAppState("error")
+        setMessage(err.message || "Щось пішло не так")
+        window.ReactNativeWebView?.postMessage(JSON.stringify({ type: "rwords-error", message: err.message }))
+      }
+    })()
+  }, [status, flow])
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -108,7 +145,9 @@ export default function AppAuthPage() {
     return (
       <Screen>
         <Spinner />
-        <p className="text-gray-300 mt-3">Імпортуємо слова...</p>
+        <p className="text-gray-300 mt-3">
+          {flow.startsWith("notes") ? "Синхронізуємо нотатки..." : "Імпортуємо слова..."}
+        </p>
       </Screen>
     )
   }
@@ -118,7 +157,9 @@ export default function AppAuthPage() {
       <Screen>
         <div className="text-5xl mb-4">✅</div>
         <h2 className="text-xl font-semibold text-white">Готово!</h2>
-        <p className="text-gray-400 mt-2 text-center">Слова додано у розділ «З застосунку»</p>
+        <p className="text-gray-400 mt-2 text-center">
+          {flow.startsWith("notes") ? "Нотатки синхронізовано" : "Слова додано у розділ «З застосунку»"}
+        </p>
       </Screen>
     )
   }
