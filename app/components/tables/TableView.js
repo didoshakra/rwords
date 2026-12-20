@@ -772,8 +772,13 @@ export default function TableView({
                 </button>
               )}
 
-              <span className="font-semibold text-sm">
-                {level1Head}: {topic.name}
+                            <span className="min-w-0 flex flex-col">
+                <span className="font-semibold text-sm">
+                  {level1Head}: {topic.name}
+                </span>
+                {notesMode && topic.comment && (
+                  <span className="text-xs opacity-70 truncate">Комент: {topic.comment}</span>
+                )}
               </span>
 
               <span className="ml-auto flex items-center gap-2 text-xs font-medium">

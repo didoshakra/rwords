@@ -63,10 +63,10 @@ export default function WordsHome() {
 
           {/* Підкладка під описом */}
           <div
-            className="mt-7 max-w-xl rounded-2xl border border-kBor dark:border-hBorderD p-5 shadow-lg"
-            style={{
-              backgroundColor: "color-mix(in srgb, var(--color-pCol1) 50%, transparent)",
-            }}
+            className="mt-7 max-w-xl rounded-2xl border border-kBor p-5 shadow-lg  dark:border-hBorderD dark:bg-pPanelBgD dark:text-h1OnD"
+            // style={{
+            //   backgroundColor: "color-mix(in srgb, var(--color-pCol1) 50%, transparent)",
+            // }}
           >
             <p className="text-base leading-relaxed md:text-lg font-medium text-pOn dark:text-pOnD">
               Подорожуючи, вчити легше. Створюйте власні словники, слухайте слова та повторюйте їх у зручному темпі.
@@ -90,7 +90,7 @@ export default function WordsHome() {
                 border border-kBor dark:border-hBorderD
                 bg-kBg dark:bg-pBg1D
                 px-6 py-3 font-semibold
-                text-kOn dark:text-kOnD
+                text-pOn dark:text-pOnD
                 shadow-md transition
                 hover:brightness-95"
             >
@@ -99,8 +99,6 @@ export default function WordsHome() {
           </div>
         </div>
       </div>
-
-
     </section>
   )
 }
