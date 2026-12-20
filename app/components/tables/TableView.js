@@ -772,7 +772,7 @@ export default function TableView({
                 </button>
               )}
 
-                            <span className="min-w-0 flex flex-col">
+              <span className="min-w-0 flex flex-col">
                 <span className="font-semibold text-sm">
                   {level1Head}: {topic.name}
                 </span>
