@@ -214,10 +214,10 @@ export default function NotesPage() {
     startTransition(async () => {
       try {
         if (themeModal.mode === "edit") {
-          await createTheme({ date: themeDate, name: themeName, comment: themeComment })
+          await updateTheme(themeModal.id, { date: themeDate, name: themeName, comment: themeComment })
           setMessage("Тему оновлено")
         } else {
-          await createTheme({ date: themeDate, name: themeName })
+          await createTheme({ date: themeDate, name: themeName, comment: themeComment })
           setMessage("Тему створено")
         }
         closeThemeModal()
