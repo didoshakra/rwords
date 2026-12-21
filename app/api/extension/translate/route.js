@@ -1,7 +1,7 @@
-// app/api/extension/translate/route.js — для попапу розширення, щоб показати переклад одразу після виділення (до натискання "Додати"):
+// app/api/extension/translate/route.js
 import { NextResponse } from "next/server"
 import { getUserFromToken, getBearerToken } from "@/lib/apiToken"
-import { translateText } from "@/lib/wordsCore"
+import { translateText, translateTexts } from "@/lib/wordsCore"
 import { allow } from "@/lib/rateLimit"
 
 export async function POST(request) {
@@ -16,17 +16,45 @@ export async function POST(request) {
     if (!(await allow("extTranslate", auth.userId))) {
       return NextResponse.json({ error: "Забагато запитів, спробуйте за хвилину" }, { status: 429 })
     }
-    const { text, fromLanguage, toLanguage } = await request.json()
 
-    if (!text || !fromLanguage || !toLanguage) {
-      return NextResponse.json({ error: "Потрібні text, fromLanguage, toLanguage" }, { status: 400 })
+    const { text, texts, context = "", fromLanguage, toLanguage } = await request.json()
+
+    if (!fromLanguage || !toLanguage) {
+      return NextResponse.json({ error: "Потрібні fromLanguage і toLanguage" }, { status: 400 })
     }
 
-    const translated = await translateText(text, fromLanguage, toLanguage)
+    // Новий режим: пакетний контекстний переклад
+    if (Array.isArray(texts)) {
+      if (!texts.length || texts.length > 20 || texts.some((item) => typeof item !== "string" || !item.trim())) {
+        return NextResponse.json({ error: "Некоректний масив текстів" }, { status: 400 })
+      }
 
-    return NextResponse.json({ translation: translated })
+      const totalLength = texts.join("").length + (typeof context === "string" ? context.length : 0)
+
+      if (totalLength > 30000) {
+        return NextResponse.json({ error: "Занадто великий обсяг тексту" }, { status: 413 })
+      }
+
+      if (typeof context !== "string") {
+        return NextResponse.json({ error: "Некоректний контекст" }, { status: 400 })
+      }
+
+      const translations = await translateTexts(texts, fromLanguage, toLanguage, context)
+
+      return NextResponse.json({ translations })
+    }
+
+    // Старий режим: переклад одного тексту
+    if (!text || typeof text !== "string") {
+      return NextResponse.json({ error: "Потрібен text або texts" }, { status: 400 })
+    }
+
+    const translation = await translateText(text, fromLanguage, toLanguage)
+
+    return NextResponse.json({ translation })
   } catch (err) {
     console.error("Extension translate error:", err)
+
     return NextResponse.json({ error: "Помилка перекладу" }, { status: 500 })
   }
 }
