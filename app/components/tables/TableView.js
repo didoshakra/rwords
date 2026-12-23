@@ -34,6 +34,7 @@ import {
   List,
   CircleCheck,
   CircleAlert,
+  Smartphone,
 } from "lucide-react"
 
 // Стилі оформлення — тільки візуальні класи
@@ -50,6 +51,13 @@ const modalSurface = "bg-pBg dark:bg-pBgD text-pOn dark:text-pOnD border border-
 
 const inputSurface =
   "bg-fBg dark:bg-fBgD text-fOn dark:text-fOnD border border-fBor dark:border-fBorD focus:border-fBorFocus dark:focus:border-fBorFocusD"
+
+function originInfo(item) {
+  const where = item.origin === "site" ? "на сайті" : "в застосунку"
+  if (!item.updated_at) return `Створено: ${where}`
+  const date = new Date(Number(item.updated_at)).toLocaleString("uk-UA", { dateStyle: "short", timeStyle: "short" })
+  return `Створено: ${where} · змінено ${date}`
+}
 
 // ── Хук для long press ────────────────────────────────────────────────────
 function useLongPress(callback, ms = 600) {
@@ -109,6 +117,8 @@ function ViewModal({ viewModal, onClose }) {
             <X size={20} />
           </button>
         </div>
+
+        {item.origin && <p className="text-xs opacity-70 mb-2 shrink-0">{originInfo(item)}</p>}
 
         <textarea
           readOnly
@@ -229,8 +239,19 @@ function ItemRow({ item, columns, isSelected, toggleSelect, showOwnerMark, user,
             <span
               className="block overflow-hidden text-ellipsis whitespace-nowrap"
               style={{ cursor: isTextCol || col.onCellClick ? "pointer" : "default" }}
-              title={isTextCol && typeof content === "string" ? content : col.hintCell ? col.hintCell(item) : col.hint}
+              title={
+                isTextCol && typeof content === "string"
+                  ? item.origin === "app"
+                    ? `${content}\n${originInfo(item)}`
+                    : content
+                  : col.hintCell
+                    ? col.hintCell(item)
+                    : col.hint
+              }
             >
+              {isTextCol && item.origin === "app" && (
+                <Smartphone size={14} className="inline-block mr-1 align-text-bottom opacity-70" />
+              )}
               {content}
             </span>
           </td>
@@ -319,6 +340,9 @@ function MenuModal({
           <p className="text-sm py-1 whitespace-pre-wrap">Комент: {menuModal.item.comment}</p>
         )}
 
+        {notesMode && !isSection && menuModal.item.origin && (
+          <p className="text-xs opacity-70">{originInfo(menuModal.item)}</p>
+        )}
         {positionText && <p className="text-xs opacity-70 text-center">{positionText}</p>}
         {moveError && <p className="text-sm text-errorMsg dark:text-errorMsgD text-center">{moveError}</p>}
 
@@ -829,8 +853,15 @@ export default function TableView({
                     e.stopPropagation()
                     onToggleFlag(topic)
                   }}
-                  className="p-0.5 rounded hover:bg-tabTr1BgHov dark:hover:bg-tabTr1BgHovD"
-                  title={topic.flag ? "Зняти позначку" : "Позначити"}
+                  disabled={topic.origin === "app"}
+                  className="p-0.5 rounded hover:bg-tabTr1BgHov dark:hover:bg-tabTr1BgHovD disabled:cursor-default disabled:hover:bg-transparent"
+                  title={
+                    topic.origin === "app"
+                      ? "Із застосунку, лише для читання"
+                      : topic.flag
+                        ? "Зняти позначку"
+                        : "Позначити"
+                  }
                   aria-label={topic.flag ? "Зняти позначку" : "Позначити"}
                 >
                   {topic.flag ? (
@@ -839,6 +870,12 @@ export default function TableView({
                     <Star size={14} className="text-tabTr1On/30 dark:text-tabTr1OnD/30" />
                   )}
                 </button>
+              )}
+
+              {notesMode && topic.origin === "app" && (
+                <span className="shrink-0 opacity-70" title={originInfo(topic)}>
+                  <Smartphone size={14} />
+                </span>
               )}
 
               <span className="min-w-0 flex flex-col">
