@@ -28,20 +28,6 @@ const primaryButton =
 const secondaryButton =
   "inline-flex items-center gap-1.5 bg-btBg dark:bg-btBgD hover:bg-btBgHov text-btOn dark:text-btOnD px-3 py-2 rounded-lg font-medium transition-colors"
 
-const handleToggleDone = async (n) => {
-  try {
-    await toggleNoteDone(n.id)
-    await load()
-  } catch (err) {
-    setMessage("Помилка: " + err.message)
-  }
-}
-
-const columns = [
-  { label: "✓", accessor: "done", type: "done", width: 50, onCellClick: handleToggleDone },
-  { label: "Текст нотатки", accessor: "text", type: "text", width: 900 },
-]
-
 const todayKey = () => {
   const d = new Date()
   const p = (n) => String(n).padStart(2, "0")
@@ -98,6 +84,7 @@ export default function NotesPage() {
 
   const [formError, setFormError] = useState("")
   const [themeComment, setThemeComment] = useState("")
+  const [currentThemeId, setCurrentThemeId] = useState(null)
 
   const load = async () => {
     try {
@@ -109,6 +96,20 @@ export default function NotesPage() {
       setMessage("Помилка: " + err.message)
     }
   }
+
+  const handleToggleDone = async (n) => {
+    try {
+      await toggleNoteDone(n.id)
+      await load()
+    } catch (err) {
+      setMessage("Помилка: " + err.message)
+    }
+  }
+
+  const columns = [
+    { label: "✓", accessor: "done", type: "done", width: 50, onCellClick: handleToggleDone },
+    { label: "Текст нотатки", accessor: "text", type: "text", width: 900 },
+  ]
 
   useEffect(() => {
     if (user?.id) load()
@@ -123,9 +124,11 @@ export default function NotesPage() {
 
   // ── Нотатки ──
   const openAddNote = () => {
-    const d = todayKey()
-    setDate(d)
-    setThemeChoice(defaultThemeFor(d))
+    const own = themes.filter((t) => t.origin !== "app")
+    const theme =
+      own.find((t) => t.id === currentThemeId) || own.reduce((last, t) => (!last || t.id > last.id ? t : last), null)
+    setDate(theme ? sectionName(theme.section_id) : todayKey())
+    setThemeChoice(theme ? String(theme.id) : "new")
     setNewThemeName("")
     setText("")
     setFormError("")
@@ -313,6 +316,7 @@ export default function NotesPage() {
         onDeleteTopics={handleDeleteTopics}
         onMoveTopic={handleMoveTopic}
         onToggleFlag={handleToggleFlag}
+        onTopicClick={(t) => setCurrentThemeId(t.id)}
         onDeleteSections={handleDeleteSections}
         onSavePn={handleSavePn}
         isPending={isPending}

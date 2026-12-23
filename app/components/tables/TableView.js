@@ -283,10 +283,10 @@ function MenuModal({
   if (!menuModal) return null
 
   const isSection = menuModal.type === "section"
-    const canEdit =
-      user &&
-      !(notesMode && menuModal.item.origin === "app") &&
-      ((!notesMode && user.role === "admin") || String(user.id) === String(menuModal.item.user_id))
+  const canEdit =
+    user &&
+    !(notesMode && menuModal.item.origin === "app") &&
+    ((!notesMode && user.role === "admin") || String(user.id) === String(menuModal.item.user_id))
 
   const actionCol =
     "flex flex-col items-center justify-center gap-1 px-2 py-3 rounded-lg text-sm font-medium text-pOn dark:text-pOnD hover:bg-hBgHov dark:hover:bg-hBgHovD transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
@@ -453,6 +453,7 @@ export default function TableView({
   helpUrl,
   notesMode = false,
   onToggleFlag,
+  onTopicClick,
 }) {
   const showOwnerMark = true
   const { data: session, status } = useSession()
@@ -483,10 +484,10 @@ export default function TableView({
   const [moveError, setMoveError] = useState("")
   const scrollToActiveRef = useRef(false)
 
-    const isOwnerOrAdmin = (w) =>
-      user &&
-      !(notesMode && w.origin === "app") &&
-      ((!notesMode && user.role === "admin") || String(user.id) === String(w.user_id))
+  const isOwnerOrAdmin = (w) =>
+    user &&
+    !(notesMode && w.origin === "app") &&
+    ((!notesMode && user.role === "admin") || String(user.id) === String(w.user_id))
 
   useEffect(() => {
     if (wordMoveOpen && selectedIds.length !== 1) setWordMoveOpen(false)
@@ -797,7 +798,10 @@ export default function TableView({
       <React.Fragment key={topic.id}>
         <tr
           data-topic-id={topic.id}
-          onClick={() => toggleLevel1(topic.id)}
+          onClick={() => {
+            onTopicClick?.(topic)
+            toggleLevel1(topic.id)
+          }}
           className={[
             "cursor-pointer border-b border-tabThBorder dark:border-tabThBorderD transition-colors",
             topicSelected
@@ -813,6 +817,7 @@ export default function TableView({
                 onClick={(e) => {
                   e.stopPropagation()
                   setWordMoveOpen(false)
+                  onTopicClick?.(topic)
                   setActiveTopicId(topic.id)
                   setActiveSectionId(null)
                   setMoveError("")

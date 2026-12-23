@@ -45,11 +45,11 @@ export async function getNotesData() {
     WHERE user_id = ${uid} ORDER BY name DESC
   `
   const themes = await sql`
-    SELECT id, section_id, name, comment, flag, pn, user_id, origin FROM note_themes
+    SELECT id, section_id, name, comment, flag, pn, user_id, origin, updated_at FROM note_themes
     WHERE user_id = ${uid} AND deleted_at IS NULL ORDER BY pn, id
   `
   const notes = await sql`
-    SELECT id, theme_id, text, done, pn, user_id, origin FROM notes
+    SELECT id, theme_id, text, done, pn, user_id, origin, updated_at FROM notes
     WHERE user_id = ${uid} AND deleted_at IS NULL ORDER BY pn, id
   `
   return { sections, themes, notes }
