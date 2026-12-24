@@ -23,6 +23,7 @@ import { Providers } from "./providers"
 import Header from "@/app/components/header/Header"
 import SiteFooter from "./components/header/SiteFooter"
 import HeaderTape from "./components/header/HeaderTape"
+import ScrollTopButton from "./components/ScrollTopButton"
 import { getStats } from "@/app/actions/statsActions"
 import { defaultMetadata } from "@/lib/seoConfig"
 
@@ -51,6 +52,7 @@ export default async function RootLayout({ children }) {
           <div className="flex-1">{children}</div>
 
           <SiteFooter />
+          <ScrollTopButton />
         </Providers>
       </body>
     </html>
