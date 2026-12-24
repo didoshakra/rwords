@@ -4,6 +4,7 @@
 
 import React, { useEffect, useState, useRef } from "react"
 import { useSession } from "next-auth/react"
+import { usePathname } from "next/navigation"
 import {
   ChevronRight,
   ChevronDown,
@@ -484,6 +485,55 @@ export default function TableView({
   const [moveError, setMoveError] = useState("")
   const scrollToActiveRef = useRef(false)
 
+  // ── Ширина колонок ──
+  const pathname = usePathname()
+  const widthKey = `rwords-colw:${pathname}:${columns.map((c) => c.accessor).join(",")}`
+  const [colWidths, setColWidths] = useState({})
+  const resizeRef = useRef(null)
+
+  useEffect(() => {
+    try {
+      setColWidths(JSON.parse(localStorage.getItem(widthKey)) || {})
+    } catch {
+      setColWidths({})
+    }
+  }, [widthKey])
+
+  const startResize = (e, accessor) => {
+    e.preventDefault()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    const widths = {}
+    e.currentTarget
+      .closest("tr")
+      .querySelectorAll("th[data-col]")
+      .forEach((th) => (widths[th.dataset.col] = th.offsetWidth))
+    resizeRef.current = { accessor, x: e.clientX, widths, next: null }
+  }
+
+  const moveResize = (e) => {
+    const r = resizeRef.current
+    if (!r || e.clientX === r.x) return
+    const width = Math.max(40, r.widths[r.accessor] + e.clientX - r.x)
+    r.next = { ...r.widths, [r.accessor]: width }
+    setColWidths(r.next)
+  }
+
+  const endResize = () => {
+    const next = resizeRef.current?.next
+    resizeRef.current = null
+    if (!next) return
+    try {
+      localStorage.setItem(widthKey, JSON.stringify(next))
+    } catch {}
+  }
+
+  const resetWidths = () => {
+    setColWidths({})
+    try {
+      localStorage.removeItem(widthKey)
+    } catch {}
+  }
+
   const isOwnerOrAdmin = (w) =>
     user &&
     !(notesMode && w.origin === "app") &&
@@ -914,7 +964,8 @@ export default function TableView({
     )
   }
 
-  const totalWidth = columns.reduce((sum, col) => sum + col.width, 0)
+  const totalWidth = columns.reduce((sum, col) => sum + (colWidths[col.accessor] ?? col.width), 0)
+  const isResized = Object.keys(colWidths).length > 0
 
   const getSelectedOrdered = () => {
     const sel = new Set(selectedIds)
@@ -1146,7 +1197,11 @@ export default function TableView({
         className="overflow-x-auto max-h-[max(250px,calc(100dvh-260px))] overflow-auto border border-tabThBorder dark:border-tabThBorderD rounded-lg shadow-sm isolate"
       >
         <table
-          style={{ minWidth: totalWidth, width: "100%", tableLayout: "fixed" }}
+          style={{
+            minWidth: totalWidth,
+            width: isResized ? totalWidth + 70 : "100%",
+            tableLayout: "fixed",
+          }}
           className="border-collapse text-sm font-sans"
         >
           <thead className="bg-tabThBg dark:bg-tabThBgD text-tabThOn dark:text-tabThOnD sticky top-0 z-10 shadow-sm">
@@ -1175,11 +1230,22 @@ export default function TableView({
               {columns.map((col) => (
                 <th
                   key={col.accessor}
-                  style={{ width: col.width }}
+                  data-col={col.accessor}
+                  style={{ width: colWidths[col.accessor] ?? col.width }}
                   title={col.hint}
-                  className="border border-tabThBorder dark:border-tabThBorderD p-2.5 font-bold text-center"
+                  className="relative border border-tabThBorder dark:border-tabThBorderD p-2.5 font-bold text-center"
                 >
                   {col.label}
+                  <span
+                    onPointerDown={(e) => startResize(e, col.accessor)}
+                    onPointerMove={moveResize}
+                    onPointerUp={endResize}
+                    onPointerCancel={endResize}
+                    onDoubleClick={resetWidths}
+                    onClick={(e) => e.stopPropagation()}
+                    title="Тягніть, щоб змінити ширину. Подвійний клік скидає"
+                    className="absolute right-0 top-0 h-full w-3 cursor-col-resize touch-none select-none border-r-4 border-tabThBorder dark:border-tabThBorderD hover:bg-levelHover/40"
+                  />
                 </th>
               ))}
             </tr>
