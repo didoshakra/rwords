@@ -24,9 +24,9 @@ export async function POST(req) {
       LIMIT 1
     `
     if (!section) {
-      ;[section] = await sql`
-        INSERT INTO sections (name, user_id, is_private, img)
-        VALUES ('З застосунку', ${userId}, true, 'mobile')
+      ;;[section] = await sql`
+        INSERT INTO sections (name, user_id, is_private)
+        VALUES ('З застосунку', ${userId}, true)
         RETURNING id
       `
     }
