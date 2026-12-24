@@ -1141,10 +1141,10 @@ export default function TableView({
       </div>
 
       {/* Таблиця */}
-        <div
-            ref={tableContainerRef}
-            className="overflow-x-auto max-h-[500px] overflow-auto border border-tabThBorder dark:border-tabThBorderD rounded-lg shadow-sm isolate"
-        >
+      <div
+        ref={tableContainerRef}
+        className="overflow-x-auto max-h-[max(250px,calc(100dvh-260px))] overflow-auto border border-tabThBorder dark:border-tabThBorderD rounded-lg shadow-sm isolate"
+      >
         <table
           style={{ minWidth: totalWidth, width: "100%", tableLayout: "fixed" }}
           className="border-collapse text-sm font-sans"
