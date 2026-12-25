@@ -66,7 +66,7 @@ export default function ReaderHelpPage() {
         <ul className="list-disc space-y-2 pl-6">
           <li>
             Перемикач «Мова тексту»: «Переклад (мова)» (за замовчуванням) або «Оригінал (мова)». Реальні мови беруться з{" "}
-            <Link href="/settings" className="text-blue-600 underline">
+            <Link href="/settings" className="text-levelHover underline">
               налаштувань
             </Link>
             , тому читач працює для будь-якої пари мов. Перемикач разовий.
@@ -104,17 +104,18 @@ export default function ReaderHelpPage() {
       <Section title="Підсвітка">
         <ul className="list-disc space-y-2 pl-6">
           <li>
-            <span className="rounded bg-emerald-200 px-1 font-semibold text-emerald-900">Зелене тло</span>: слово вже є
-            у вашому словнику (береться з колонки, що відповідає мові тексту).
+            <span className="font-semibold text-levelHover">Виділений кольором жирний текст</span>: слово вже є у вашому
+            словнику (за колонкою, що відповідає мові тексту).
           </li>
           <li>
-            <span className="rounded bg-sky-300 px-1 font-semibold text-sky-950 underline decoration-2 underline-offset-2">
-              Блакитне тло з підкресленням
+            <span className="font-semibold text-infoMsg dark:text-infoMsgD underline underline-offset-2">
+              Підкреслене слово
             </span>
-            : слово додано щойно.
+            : додано щойно.
           </li>
           <li>
-            <span className="rounded bg-amber-200 px-1 text-gray-900">Жовтий</span>: речення, що зараз звучить.
+            <span className="rounded bg-tabTrBgSelHov dark:bg-tabTrBgSelD px-1">Підсвічене тло</span>: речення, що зараз
+            звучить.
           </li>
           <li>Фрази й речення в тексті не підсвічуються.</li>
         </ul>
@@ -131,7 +132,7 @@ export default function ReaderHelpPage() {
         </div>
         <p className="mt-3 text-sm opacity-80">
           Голоси та їхні налаштування описані в{" "}
-          <Link href="/help/player" className="text-blue-600 underline">
+          <Link href="/help/player" className="text-levelHover underline">
             довідці по плеєру
           </Link>
           . Для української найкраще Edge.
@@ -140,11 +141,11 @@ export default function ReaderHelpPage() {
 
       <Section title="Див. також">
         <p>
-          <Link href="/help/words" className="text-blue-600 underline">
+          <Link href="/help/words" className="text-levelHover underline">
             Довідка по словах
           </Link>
           ,{" "}
-          <Link href="/help/about" className="text-blue-600 underline">
+          <Link href="/help/about" className="text-levelHover underline">
             «Довідки по сайту»
           </Link>
           .

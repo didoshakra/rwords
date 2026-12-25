@@ -50,7 +50,7 @@ export default function DownloadButton() {
       <a
         href="https://github.com/didoshakra/rwords/releases/latest/download/rwords.apk"
         onClick={handleClick}
-        className="items-center inline-block px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+        className="inline-block mt-5 px-6 py-3 rounded-lg font-medium bg-bt1Bg dark:bg-bt1BgD hover:bg-bt1BgHov text-bt1On dark:text-bt1OnD transition-colors"
         style={{
           marginTop: "20px",
           padding: "12px 24px",
@@ -65,8 +65,8 @@ export default function DownloadButton() {
         ⬇️ Завантажити RWords.apk
       </a>
 
-      <div className="mt-4 p-4 bg-kBg text-pOn dark:text-pOnD bg-yellow-50 border-l-4 border-yellow-400 rounded text-sm sm:text-base text-gray-800 dark:text-gray-200">
-        <p className="text-h1On font-semibold">📥 Після завантаження APK:</p>
+      <div className="mt-4 p-4 rounded border border-kBor dark:border-hBorderD border-l-4 border-l-levelHover dark:border-l-levelHover text-pOn dark:text-pOnD text-sm sm:text-base">
+        <p className="text-h1On dark:text-h1OnD font-semibold">📥 Після завантаження APK:</p>
         <ol className="list-decimal list-inside mt-2 space-y-1">
           <li>🔔 Подивіться у шторці повідомлень та натисніть «Відкрити».</li>
           <li>
@@ -75,50 +75,18 @@ export default function DownloadButton() {
           <li>✅ Підтвердьте дозвіл на встановлення з цього джерела, якщо Android попросить.</li>
           <li>🚀 Насолоджуйтесь використанням застосунку RWords!</li>
         </ol>
-        <p className="mt-2 italic text-h2On dark:text-text-h2OnD">
+        <p className="mt-2 italic text-h2On dark:text-h2OnD">
           Порада: ця інструкція допоможе уникнути плутанини при встановленні з браузера.
         </p>
       </div>
 
       {/* Оверлей під час завантаження */}
       {downloading && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0,0,0,0.55)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 9999,
-          }}
-        >
-          <div
-            style={{
-              background: "#fff",
-              borderRadius: "16px",
-              padding: "2rem",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: "16px",
-              maxWidth: "320px",
-              margin: "0 1rem",
-              textAlign: "center",
-            }}
-          >
-            <div
-              style={{
-                width: 48,
-                height: 48,
-                border: "4px solid #e5e7eb",
-                borderTopColor: "#2563eb",
-                borderRadius: "50%",
-                animation: "spin 0.8s linear infinite",
-              }}
-            />
-            <p style={{ fontWeight: 600, fontSize: 16, color: "#111", margin: 0 }}>⬇️ Завантаження RWords...</p>
-            <p style={{ fontSize: 13, color: "#6b7280", margin: 0 }}>
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50">
+          <div className="flex flex-col items-center gap-4 max-w-xs mx-4 p-8 rounded-2xl text-center shadow-2xl bg-pBg dark:bg-pBgD text-pOn dark:text-pOnD border border-kBor dark:border-hBorderD">
+            <div className="w-12 h-12 rounded-full animate-spin border-4 border-kBor dark:border-hBorderD border-t-levelHover dark:border-t-levelHover" />
+            <p className="font-semibold text-base">⬇️ Завантаження RWords...</p>
+            <p className="text-sm opacity-70">
               Може тривати до 2 хвилин
               <br />
               Не закривайте сторінку
@@ -126,7 +94,6 @@ export default function DownloadButton() {
           </div>
         </div>
       )}
-
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </main>
   )
