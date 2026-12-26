@@ -17,35 +17,35 @@ export async function POST(request) {
     if (!(await allow("extAdd", auth.userId))) {
       return NextResponse.json({ error: "Забагато запитів, спробуйте за хвилину" }, { status: 429 })
     }
-        const { word, translation, pageTitle, force, sentences, link } = await request.json()
+    const { word, translation, pageTitle, force, sentences, link } = await request.json()
 
-        // Пакетний імпорт речень із відео
-        if (Array.isArray(sentences)) {
-          const valid =
-            sentences.length > 0 &&
-            sentences.length <= 20 &&
-            sentences.every((s) => s?.word?.trim?.() && s?.translation?.trim?.())
-          if (!valid) return NextResponse.json({ error: "Некоректний список речень" }, { status: 400 })
+    // Пакетний імпорт речень із відео
+    if (Array.isArray(sentences)) {
+      const valid =
+        sentences.length > 0 &&
+        sentences.length <= 20 &&
+        sentences.every((s) => s?.word?.trim?.() && s?.translation?.trim?.())
+      if (!valid) return NextResponse.json({ error: "Некоректний список речень" }, { status: 400 })
 
-          const title = pageTitle?.trim() || "Без назви"
-          const { topicId } = await getOrCreateInboxTopic(auth.userId, auth.userName, title)
-          // Записуємо лише посилання YouTube і лише в порожнє поле
-          if (typeof link === "string" && link.startsWith("https://www.youtube.com/watch?v=")) {
-            await sql`
+      const title = pageTitle?.trim() || "Без назви"
+      const { topicId } = await getOrCreateInboxTopic(auth.userId, auth.userName, title, "youtube")
+      // Записуємо лише посилання YouTube і лише в порожнє поле
+      if (typeof link === "string" && link.startsWith("https://www.youtube.com/watch?v=")) {
+        await sql`
           UPDATE topics SET link = ${link}
           WHERE id = ${topicId} AND (link IS NULL OR link = '')
         `
-          }
+      }
 
-          let added = 0
-          let duplicates = 0
-          for (const s of sentences) {
-            const r = await addWordFromReader(s.word, s.translation, topicId, auth.userId, false, "sentence")
-            if (r.status === "added") added++
-            else duplicates++
-          }
-          return NextResponse.json({ added, duplicates })
-        }
+      let added = 0
+      let duplicates = 0
+      for (const s of sentences) {
+        const r = await addWordFromReader(s.word, s.translation, topicId, auth.userId, false, "sentence")
+        if (r.status === "added") added++
+        else duplicates++
+      }
+      return NextResponse.json({ added, duplicates })
+    }
 
     if (!word || !translation) {
       return NextResponse.json({ error: "Потрібні word і translation" }, { status: 400 })
@@ -65,7 +65,7 @@ export async function POST(request) {
     }
 
     // getOrCreateInboxTopic повертає { topicId, sectionName, topicName }
-    const { topicId } = await getOrCreateInboxTopic(auth.userId, auth.userName, topicTitle)
+    const { topicId } = await getOrCreateInboxTopic(auth.userId, auth.userName, topicTitle, "site")
 
     // addWordFromReader(foreignText, nativeTranslation, topicId, userId, force)
     // тобто: word = іноземне слово (з виділення на сторінці), translation = переклад рідною
