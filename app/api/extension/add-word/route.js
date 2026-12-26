@@ -40,9 +40,20 @@ export async function POST(request) {
       let added = 0
       let duplicates = 0
       for (const s of sentences) {
-        const r = await addWordFromReader(s.word, s.translation, topicId, auth.userId, false, "sentence")
-        if (r.status === "added") added++
-        else duplicates++
+        // Дубль лише тоді, коли речення вже є в темі цього відео
+        const [exists] = await sql`
+          SELECT 1 FROM words
+          WHERE topic_id = ${topicId}
+            AND LOWER(translation) = ${s.word.trim().toLowerCase()}
+          LIMIT 1
+        `
+        if (exists) {
+          duplicates++
+          continue
+        }
+        // force = true: пропускаємо перевірку по всіх словах
+        await addWordFromReader(s.word, s.translation, topicId, auth.userId, true, "sentence")
+        added++
       }
       return NextResponse.json({ added, duplicates })
     }
