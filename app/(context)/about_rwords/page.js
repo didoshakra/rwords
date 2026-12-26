@@ -9,7 +9,7 @@ export const metadata = {
 
 const linkClass = "text-levelHover underline"
 const cardClass = "rounded-xl border border-kBor dark:border-hBorderD bg-kBg dark:bg-pBg1D text-kOn dark:text-pOn1D p-4"
-                                            
+
 function Section({ title, children }) {
   return (
     <section className="mb-8">
@@ -34,14 +34,11 @@ export default function AboutRWordsPage() {
       <h1 className="text-h1On dark:text-h1OnD text-2xl sm:text-3xl font-bold text-center mb-3">Що таке RWords?</h1>
       <p className="text-center mb-4">
         RWords — безкоштовна платформа для вивчення іноземних слів і фраз без реклами й оплат. Вона складається з цього
-        сайту та застосунку для Android, які доповнюють один одного.
+        сайту, застосунку для Android і розширення для браузера.
       </p>
 
       <div className="flex justify-center mb-8">
-        <Link
-          href="/download"
-
-        >
+        <Link href="/download" className={`${cardClass} inline-flex items-center gap-2 font-semibold`}>
           <Image src="/images/home/RW_know_64.png" alt="" width={24} height={24} />
           Завантажити застосунок
         </Link>
@@ -71,12 +68,6 @@ export default function AboutRWordsPage() {
             </Link>
             : вставте текст, слухайте його по реченнях, перекладайте виділені слова й фрази та додавайте їх у словник.
           </li>
-          <li>
-            Розширення для Chrome: переклад і додавання слів прямо з будь-якого сайту.{" "}
-            <a href="/extension/rwords-extension.zip" className={linkClass}>
-              Завантажити
-            </a>
-          </li>
         </ul>
       </Section>
 
@@ -95,7 +86,32 @@ export default function AboutRWordsPage() {
           />
         </div>
       </Section>
+      <Section title="Розширення для Chrome та Edge">
+        <ul className="list-disc pl-5 space-y-2">
+          <li>Виділіть слово на сторінці й додайте його у свій словник.</li>
+          <li>Дивіться YouTube із субтитрами двома мовами: речення звучить в оригіналі, потім озвучується переклад.</li>
+          <li>Повторюйте речення та переходьте між ними кнопками або по таймлайну.</li>
+          <li>Зберігайте вибрані речення в RWords разом із посиланням на відео.</li>
+        </ul>
 
+        <h3 className="font-semibold mt-4 mb-2">Встановлення (на комп’ютері)</h3>
+        <ol className="list-decimal pl-5 space-y-1">
+          <li>
+            <a href="/extension/rwords-extension.zip" className={linkClass}>
+              Завантажте архів
+            </a>{" "}
+            і розпакуйте його в постійну папку.
+          </li>
+          <li>Відкрийте chrome://extensions (в Edge: edge://extensions).</li>
+          <li>Увімкніть «Режим розробника».</li>
+          <li>Натисніть «Завантажити розпаковане» та виберіть папку, де лежить manifest.json.</li>
+          <li>Натисніть значок RWords і увійдіть зі своїм акаунтом сайту.</li>
+          <li>На YouTube увімкніть субтитри й натисніть значок RWords у кутку відео.</li>
+        </ol>
+        <p className="mt-3">
+          Папку після встановлення не видаляйте й не переміщуйте. Українське озвучення найкраще працює в Edge.
+        </p>
+      </Section>
       <Section title="Як почати">
         <ol className="list-decimal pl-5 space-y-2">
           <li>Увійдіть на сайті.</li>
