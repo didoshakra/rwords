@@ -1,13 +1,14 @@
 // app/api/translator/stt/route.js
 // Приймає formData: audio (файл), language? (BCP-47, напр. 'uk-UA', 'en-GB')
 // Повертає { text }
+import { allow, getClientIp } from "@/lib/rateLimit"
 
 // Типові фантомні фрази, які Whisper/Groq видає на тиші, шумі
 // або дуже коротких/нерозбірливих кліпах. Список не вичерпний —
 // доповнюйте його, коли помітите нові повторювані "галюцинації".
 const HALLUCINATION_PATTERNS = [
   /дякую за перегляд/i,
-  /дякую за увагу/i,    
+  /дякую за увагу/i,
   /підписуйтесь на канал/i,
   /підписуйтеся на канал/i,
   /субтитри (створив|створено|зробив|зроблено)/i,
@@ -20,6 +21,7 @@ const HALLUCINATION_PATTERNS = [
 // Мінімальний розмір файлу (байти), нижче якого немає сенсу
 // навіть звертатись до Groq — це майже напевно порожній/шумовий кліп.
 const MIN_AUDIO_SIZE_BYTES = 3000
+const MAX_AUDIO_SIZE_BYTES = 4 * 1024 * 1024
 
 // Якщо модель повернула текст, що складається з одного й того ж
 // слова/фрази, повтореної 3+ рази поспіль — це теж класична ознака
@@ -40,6 +42,9 @@ function isHallucination(text) {
 }
 
 export async function POST(req) {
+  if (!(await allow("stt", getClientIp(req)))) {
+    return Response.json({ error: "Забагато запитів, спробуйте за хвилину" }, { status: 429 })
+  }
   try {
     const formData = await req.formData()
     const audioFile = formData.get("audio")
@@ -47,6 +52,10 @@ export async function POST(req) {
 
     if (!audioFile) {
       return Response.json({ error: "Аудіофайл відсутній" }, { status: 400 })
+    }
+
+    if (audioFile.size > MAX_AUDIO_SIZE_BYTES) {
+      return Response.json({ error: "Запис задовгий" }, { status: 413 })
     }
 
     // Відсікаємо занадто короткі/порожні записи ще до виклику Groq —
@@ -95,6 +104,6 @@ export async function POST(req) {
     return Response.json({ text: rawText })
   } catch (err) {
     console.error("translator/stt error:", err.message)
-    return Response.json({ error: err.message }, { status: 500 })
+    return Response.json({ error: "Помилка розпізнавання" }, { status: 500 })
   }
 }
