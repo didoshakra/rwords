@@ -36,6 +36,9 @@ import {
   CircleCheck,
   CircleAlert,
   Smartphone,
+  Link2,
+  CirclePlay,
+  FolderOpen,
 } from "lucide-react"
 
 // Стилі оформлення — тільки візуальні класи
@@ -86,6 +89,26 @@ function useLongPress(callback, ms = 600) {
 }
 
 // ── Модалка перегляду тексту ──────────────────────────────────────────────
+const fullUrl = (link) => (/^https?:\/\//i.test(link.trim()) ? link.trim() : `https://${link.trim()}`)
+
+// Значок посилання секції чи теми; без посилання пусте місце тієї ж ширини
+function LinkIcon({ link }) {
+  if (!link?.trim()) return <span className="w-7 shrink-0" />
+  const Icon = /youtube\.com|youtu\.be/i.test(link) ? CirclePlay : Link2
+  return (
+    <a
+      href={fullUrl(link)}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={link}
+      onClick={(e) => e.stopPropagation()}
+      className="w-7 shrink-0 flex justify-center text-infoMsg dark:text-infoMsgD"
+    >
+      <Icon size={20} />
+    </a>
+  )
+}
+
 function ViewModal({ viewModal, onClose }) {
   if (!viewModal) return null
   const { item, col } = viewModal
@@ -335,6 +358,17 @@ function MenuModal({
               </div>
             )}
           </div>
+        )}
+
+        {!notesMode && menuModal.item.link && (
+          <a
+            href={fullUrl(menuModal.item.link)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm underline break-all text-infoMsg dark:text-infoMsgD"
+          >
+            {menuModal.item.link}
+          </a>
         )}
 
         {notesMode && !isSection && menuModal.item.comment && (
@@ -933,9 +967,12 @@ export default function TableView({
                 </span>
               )}
 
+              {!notesMode && <LinkIcon link={topic.link} />}
+
               <span className="min-w-0 flex flex-col">
                 <span className="font-semibold text-sm">
-                  {level1Head}: {topic.name}
+                  {notesMode && `${level1Head}: `}
+                  {topic.name}
                 </span>
                 {notesMode && topic.comment && (
                   <span className="text-xs opacity-70 truncate">Комент: {topic.comment}</span>
@@ -1292,7 +1329,7 @@ export default function TableView({
                             )}
                           </span>
 
-                          <span>
+                          <span className={notesMode ? "" : "hidden"}>
                             {sectionLevel1.length > 0 ? (
                               openLevel2.includes(section.id) ? (
                                 <ChevronDown size={18} />
@@ -1336,8 +1373,15 @@ export default function TableView({
                               ) : null
                             })()}
                           {section.is_private && <span title="Приватна">🔒</span>}
+                          {!notesMode && (
+                            <>
+                              <LinkIcon link={section.link} />
+                              {openLevel2.includes(section.id) ? <FolderOpen size={18} /> : <Folder size={18} />}
+                            </>
+                          )}
                           <span>
-                            {level2Head}: {section.name}
+                            {notesMode && `${level2Head}: `}
+                            {section.name}
                           </span>
                         </div>
                       </td>
