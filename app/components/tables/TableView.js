@@ -300,7 +300,7 @@ function MenuModal({
   level2Head,
   user,
   positionText,
-  moveError,
+  moveError, 
   notesMode,
   stats,
 }) {

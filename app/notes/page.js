@@ -307,8 +307,8 @@ export default function NotesPage() {
         level2Head="День"
         columns={columns}
         title="Нотатки"
-        helpUrl="/help/notes"                                                                                                                                                                           
-        notesMode
+        helpUrl="/help/notes"
+        // notesMode
         onAdd={openAddNote}
         onEdit={openEditNote}
         onDelete={handleDelete}
