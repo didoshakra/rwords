@@ -300,7 +300,7 @@ function MenuModal({
   level2Head,
   user,
   positionText,
-  moveError, 
+  moveError,
   notesMode,
   stats,
 }) {
@@ -913,14 +913,10 @@ export default function TableView({
                 <MoreHorizontal size={19} />
               </button>
 
-              {topicWords.length > 0 ? (
-                openLevel1.includes(topic.id) ? (
-                  <ChevronDown size={17} className="text-levelHover" />
-                ) : (
-                  <ChevronRight size={17} className="text-levelHover" />
-                )
+              {openLevel1.includes(topic.id) && topicWords.length > 0 ? (
+                <ChevronDown size={17} className="text-levelHover" />
               ) : (
-                <span className="w-[17px]" />
+                <ChevronRight size={17} className={topicWords.length > 0 ? "text-levelHover" : "opacity-40"} />
               )}
 
               <input
@@ -970,10 +966,7 @@ export default function TableView({
               {!notesMode && <LinkIcon link={topic.link} />}
 
               <span className="min-w-0 flex flex-col">
-                <span className="font-semibold text-sm">
-                  {notesMode && `${level1Head}: `}
-                  {topic.name}
-                </span>
+                <span className="font-semibold text-sm">{topic.name}</span>
                 {notesMode && topic.comment && (
                   <span className="text-xs opacity-70 truncate">Комент: {topic.comment}</span>
                 )}
@@ -1329,7 +1322,7 @@ export default function TableView({
                             )}
                           </span>
 
-                          <span className={notesMode ? "" : "hidden"}>
+                          <span className="hidden">
                             {sectionLevel1.length > 0 ? (
                               openLevel2.includes(section.id) ? (
                                 <ChevronDown size={18} />
@@ -1373,16 +1366,9 @@ export default function TableView({
                               ) : null
                             })()}
                           {section.is_private && <span title="Приватна">🔒</span>}
-                          {!notesMode && (
-                            <>
-                              <LinkIcon link={section.link} />
-                              {openLevel2.includes(section.id) ? <FolderOpen size={18} /> : <Folder size={18} />}
-                            </>
-                          )}
-                          <span>
-                            {notesMode && `${level2Head}: `}
-                            {section.name}
-                          </span>
+                          {!notesMode && <LinkIcon link={section.link} />}
+                          {openLevel2.includes(section.id) ? <FolderOpen size={18} /> : <Folder size={18} />}
+                          <span>{section.name}</span>
                         </div>
                       </td>
                     </tr>

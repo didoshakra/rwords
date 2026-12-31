@@ -308,7 +308,7 @@ export default function NotesPage() {
         columns={columns}
         title="Нотатки"
         helpUrl="/help/notes"
-        // notesMode
+        notesMode
         onAdd={openAddNote}
         onEdit={openEditNote}
         onDelete={handleDelete}
