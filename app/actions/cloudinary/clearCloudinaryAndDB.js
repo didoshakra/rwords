@@ -3,8 +3,10 @@
 
 import cloudinary from "@/lib/cloudinary"
 import { sql } from "@/lib/dbConfig"
+import { requireAdmin } from "@/lib/requireAdmin"
 
 export async function clearCloudinaryAndDB() {
+  await requireAdmin()
   let totalCloudinary = 0
   let nextCursor
 
