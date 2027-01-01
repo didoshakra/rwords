@@ -6,6 +6,7 @@ import FacebookProvider from "next-auth/providers/facebook"
 import CredentialsProvider from "next-auth/providers/credentials"
 import bcryptjs from "bcryptjs"
 import { sql } from "@/lib/dbConfig"
+import { allow, getClientIp } from "@/lib/rateLimit"
 
 export const authOptions = {
   providers: [
@@ -28,8 +29,11 @@ export const authOptions = {
         email: { label: "Email", type: "text" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         const { email, password } = credentials
+        const ip = getClientIp({ headers: new Headers(req?.headers || {}) })
+        if (!(await allow("login", `ip:${ip}`))) return null
+        if (!(await allow("login", `email:${String(email).trim().toLowerCase()}`))) return null
         const users = await sql`SELECT * FROM users WHERE email = ${email}`
         const user = users[0]
         // Одна й та сама відповідь для всіх невдач (немає користувача, вхід через OAuth без пароля, неправильний пароль)

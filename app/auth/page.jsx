@@ -39,12 +39,11 @@ export default function AuthPage() {
     e.preventDefault()
     setMessage("")
 
-    if (form.password.length < 6) {
-      setMessage("Пароль має містити щонайменше 6 символів")
-      return
-    }
-
     if (mode === "register") {
+      if (form.password.length < 8) {
+        setMessage("Пароль має містити щонайменше 8 символів")
+        return
+      }
       if (form.password !== form.confirmPassword) {
         setMessage("Паролі не співпадають")
         return
@@ -55,7 +54,11 @@ export default function AuthPage() {
       try {
         if (mode === "register") {
           // 1. Реєстрація юзера в базі через серверний екшен
-          await registerUser(form.name, form.email, form.password)
+          const reg = await registerUser(form.name, form.email, form.password)
+          if (reg?.error) {
+            setMessage(reg.error)
+            return
+          }
 
           // 2. Автоматичний вхід через NextAuth credentials після реєстрації
           const res = await signIn("credentials", {

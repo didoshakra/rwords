@@ -2,6 +2,7 @@
 import { GoogleAuth } from "google-auth-library"
 import { readFileSync } from "fs"
 import { join } from "path"
+import { requireAdmin } from "@/lib/requireAdmin"
 
 const VOICES = {
   gemini: {
@@ -154,6 +155,12 @@ async function synthesizeGoogle(text, voice, speed) {
 }
 
 export async function POST(req) {
+  try {
+    await requireAdmin()
+  } catch {
+    return Response.json({ error: "Доступ заборонено" }, { status: 403 })
+  }
+
   try {
     const { text, voice, speed, engine } = await req.json()
 

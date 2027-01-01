@@ -2,7 +2,20 @@
 // POST /api/video — запускає генерацію і повертає request_id
 // GET /api/video?id=xxx — перевіряє статус
 
+
+import { requireAdmin } from "@/lib/requireAdmin"
+
+async function isAdmin() {
+  try {
+    await requireAdmin()
+    return true
+  } catch {
+    return false
+  }
+}
+
 export async function POST(req) {
+      if (!(await isAdmin())) return Response.json({ error: "Доступ заборонено" }, { status: 403 })
   try {
     const { prompt, duration = 10, aspectRatio = '9:16' } = await req.json()
 
@@ -55,6 +68,7 @@ export async function POST(req) {
 }
 
 export async function GET(req) {
+      if (!(await isAdmin())) return Response.json({ error: "Доступ заборонено" }, { status: 403 })
   try {
     const { searchParams } = new URL(req.url)
     const requestId = searchParams.get('id')

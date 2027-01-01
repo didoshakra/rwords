@@ -5,6 +5,7 @@ import bcryptjs from "bcryptjs"
 import { sql } from "@/lib/dbConfig"
 import { createTokenForUser } from "@/lib/apiToken"
 import { getUserSettings } from "@/lib/userSettings"
+import { allow, getClientIp } from "@/lib/rateLimit"
 
 export async function POST(request) {
   try {
@@ -14,22 +15,18 @@ export async function POST(request) {
       return NextResponse.json({ error: "Введіть email і пароль" }, { status: 400 })
     }
 
+    const ipOk = await allow("login", `ip:${getClientIp(request)}`)
+    if (!ipOk || !(await allow("login", `email:${String(email).trim().toLowerCase()}`))) {
+      return NextResponse.json({ error: "Забагато спроб, зачекайте 10 хвилин" }, { status: 429 })
+    }
+
     const [user] = await sql`SELECT * FROM users WHERE email = ${email}`
 
     // Одне повідомлення для всіх випадків, щоб не розкривати, які email зареєстровані
     const BAD_LOGIN = { error: "Невірний email або пароль" }
 
-    if (!user) {
+        if (!user || !user.password_hash) {
       return NextResponse.json(BAD_LOGIN, { status: 401 })
-    }
-
-    if (!user.password_hash) {
-      return NextResponse.json(
-        {
-          error: "Для цього акаунта вхід за паролем недоступний (реєстрація через Google, GitHub або Facebook).",
-        },
-        { status: 401 },
-      )
     }
 
     const valid = await bcryptjs.compare(password, user.password_hash)

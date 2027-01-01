@@ -2,44 +2,29 @@
 "use server"
 
 import bcrypt from "bcrypt"
+import { headers } from "next/headers"
 import { sql } from "@/lib/dbConfig"
+import { allow, getClientIp } from "@/lib/rateLimit"
 
 // --- Реєстрація ---
 export async function registerUser(name, email, password) {
+  const ip = getClientIp({ headers: await headers() })
+  if (!(await allow("register", ip))) {
+    return { error: "Забагато спроб реєстрації, спробуйте пізніше" }
+  }
+  if (typeof password !== "string" || password.length < 8) {
+    return { error: "Пароль має містити щонайменше 8 символів" }
+  }
+
   const existing = await sql`SELECT id FROM users WHERE email = ${email}`
   if (existing.length > 0) {
-    throw new Error("Користувач з таким email вже існує")
+    return { error: "Користувач з таким email вже існує" }
   }
 
   const password_hash = await bcrypt.hash(password, 10)
-
-  const result = await sql`
-      INSERT INTO users (name, email, password_hash)
-      VALUES (${name}, ${email}, ${password_hash})
-        RETURNING id, name, email, role
-    `
-  return result[0] // Повертаємо об'єкт нового користувача
-}
-
-
-// --- Логін ---
-export async function loginUser(email, password) {
-  // Шукаємо користувача
-  const users = await sql`
-    SELECT * FROM users WHERE email = ${email}
+  await sql`
+    INSERT INTO users (name, email, password_hash)
+    VALUES (${name}, ${email}, ${password_hash})
   `
-  if (users.length === 0) {
-    throw new Error("Невірний email або пароль")
-  }
-
-  const user = users[0]
-
-  // Порівнюємо пароль
-  const validPassword = await bcrypt.compare(password, user.password_hash)
-  if (!validPassword) {
-    throw new Error("Невірний email або пароль")
-  }
-
-  // Тут можеш повернути дані користувача чи токен
-  return { id: user.id, name: user.name, email: user.email, role: user.role }
+  return { ok: true }
 }
